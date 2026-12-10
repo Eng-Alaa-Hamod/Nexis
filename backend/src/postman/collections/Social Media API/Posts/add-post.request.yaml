@@ -1,0 +1,21 @@
+$kind: http-request
+method: POST
+url: "{{base_url}}/api/posts/add-post"
+order: 1000
+body:
+  type: formdata
+  content:
+    - type: text
+      key: title
+      value: My first post
+      disabled: false
+    - type: text
+      key: content
+      value: Hello everyone, this is my first post!
+      disabled: false
+    - type: file
+      key: image
+      src:
+        - postman-cloud:///1f1cdef0-0d1e-46f0-89fb-cf28fac0252e
+      description: ""
+      disabled: true

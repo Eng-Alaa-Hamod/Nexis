@@ -1,0 +1,4 @@
+$kind: http-request
+method: POST
+url: "{{base_url}}/api/posts/comments/{{comment_id}}/like"
+order: 6000

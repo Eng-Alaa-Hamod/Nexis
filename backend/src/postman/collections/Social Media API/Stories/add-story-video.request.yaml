@@ -1,0 +1,10 @@
+$kind: http-request
+method: POST
+url: '{{base_url}}/api/stories/add-story/video'
+order: 2000
+body:
+  type: formdata
+  content:
+    - key: content
+      type: text
+      value: My video story

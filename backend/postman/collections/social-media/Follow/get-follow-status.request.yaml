@@ -1,0 +1,4 @@
+$kind: http-request
+method: GET
+url: '{{base_url}}/api/users/{{other_user_id}}/follow/status'
+order: 6000

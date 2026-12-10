@@ -1,0 +1,24 @@
+$kind: http-request
+method: POST
+url: '{{base_url}}/api/users/register'
+order: 1000
+auth:
+  type: noauth
+body:
+  type: formdata
+  content:
+    - key: username
+      type: text
+      value: alaa_hamod
+    - key: firstName
+      type: text
+      value: Alaa
+    - key: secondName
+      type: text
+      value: Hamod
+    - key: email
+      type: text
+      value: '{{email}}'
+    - key: password
+      type: text
+      value: '{{password}}'

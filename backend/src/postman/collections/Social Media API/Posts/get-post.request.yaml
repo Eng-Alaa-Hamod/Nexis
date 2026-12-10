@@ -1,0 +1,7 @@
+$kind: http-request
+method: GET
+url: '{{base_url}}/api/posts/get-post/:id'
+order: 6000
+pathVariables:
+  - key: id
+    value: '{{post_id}}'

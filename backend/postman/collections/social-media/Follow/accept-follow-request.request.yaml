@@ -1,0 +1,4 @@
+$kind: http-request
+method: PATCH
+url: "{{base_url}}/api/users/follow-requests/{{other_user_id}}"
+order: 2000

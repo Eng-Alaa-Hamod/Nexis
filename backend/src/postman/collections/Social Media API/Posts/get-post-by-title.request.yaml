@@ -1,0 +1,6 @@
+$kind: http-request
+url: "{{base_url}}/api/posts/get-post-by-title/:title"
+method: GET
+pathVariables:
+  title: "{{title}}"
+order: 5902

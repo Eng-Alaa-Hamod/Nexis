@@ -1,0 +1,10 @@
+$kind: http-request
+method: GET
+url: '{{base_url}}/api/posts/:postId/comments?page=1'
+order: 1000
+queryParams:
+  - key: page
+    value: '1'
+pathVariables:
+  - key: postId
+    value: '{{post_id}}'

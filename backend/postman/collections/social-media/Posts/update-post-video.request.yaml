@@ -1,0 +1,16 @@
+$kind: http-request
+method: PUT
+url: '{{base_url}}/api/posts/update-post/{{post_id}}/video'
+order: 7000
+body:
+  type: formdata
+  content:
+    - key: title
+      type: text
+      value: My updated video post
+    - key: content
+      type: text
+      value: Updated content from Postman!
+    - key: video
+      type: file
+      src: 'C:/Users/lenovo/Desktop/social-media/backend/src/test/vedio_test.mp4'

@@ -1,0 +1,39 @@
+$kind: http-request
+method: POST
+url: "{{base_url}}/api/users/register"
+order: 1000
+auth:
+  type: noauth
+body:
+  type: formdata
+  content:
+    - type: text
+      key: username
+      value: alaahamod4
+      disabled: false
+    - type: text
+      key: firstName
+      value: Alaa
+      disabled: false
+    - type: text
+      key: secondName
+      value: Hamod
+      disabled: false
+    - type: text
+      key: email
+      value: "{{email}}"
+      disabled: false
+    - type: text
+      key: password
+      value: "{{password}}"
+      disabled: false
+    - type: file
+      key: avatar
+      src:
+        - postman-cloud:///1f1e260a-fe84-4a50-ad19-b89af881f236
+      disabled: false
+    - type: text
+      key: bio
+      value: ""
+      description: ""
+      disabled: false

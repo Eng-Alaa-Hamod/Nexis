@@ -1,0 +1,13 @@
+$kind: http-request
+method: PUT
+url: "{{base_url}}/api/posts/comments/{{comment_id}}/video"
+order: 5000
+body:
+  type: formdata
+  content:
+    - type: text
+      key: content
+      value: Updated video comment!
+    - type: file
+      key: video
+      src: 'C:/Users/lenovo/Desktop/social-media/backend/src/test/vedio_test.mp4'

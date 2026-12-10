@@ -1,0 +1,4 @@
+$kind: http-request
+method: POST
+url: '{{base_url}}/api/stories/toggle-like-story/{{story_id}}'
+order: 9000

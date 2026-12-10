@@ -1,0 +1,7 @@
+$kind: http-request
+method: GET
+url: '{{base_url}}/api/users/get-user-data/:id'
+order: 4000
+pathVariables:
+  - key: id
+    value: '{{user_id}}'

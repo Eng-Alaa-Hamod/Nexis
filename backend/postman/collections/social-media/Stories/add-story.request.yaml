@@ -1,0 +1,13 @@
+$kind: http-request
+method: POST
+url: '{{base_url}}/api/stories/add-story'
+order: 1000
+body:
+  type: formdata
+  content:
+    - key: content
+      type: text
+      value: My story for today
+    - key: image
+      type: file
+      src: 'C:/Users/lenovo/Desktop/social-media/backend/src/test/photo_test.png'

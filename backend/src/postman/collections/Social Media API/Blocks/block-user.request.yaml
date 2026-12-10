@@ -1,0 +1,10 @@
+$kind: http-request
+method: POST
+url: "{{base_url}}/api/blocks/:userId/block"
+auth:
+  type: bearer
+  credentials:
+    token: "{{token}}"
+order: 1000
+pathVariables:
+  userId: "{{other_user_id}}"

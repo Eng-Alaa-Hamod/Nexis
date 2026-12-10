@@ -1,0 +1,13 @@
+$kind: http-request
+method: POST
+url: '{{base_url}}/api/posts/add-post/video'
+order: 2000
+body:
+  type: formdata
+  content:
+    - key: title
+      type: text
+      value: My video post
+    - key: content
+      type: text
+      value: Check out this video!

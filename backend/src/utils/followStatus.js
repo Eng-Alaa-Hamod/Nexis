@@ -1,0 +1,7 @@
+const REJECTED = "REJECTED"
+const PENDING = "PENDING"
+const ACCEPTED = "ACCEPTED"
+
+export {
+    REJECTED, PENDING, ACCEPTED
+}

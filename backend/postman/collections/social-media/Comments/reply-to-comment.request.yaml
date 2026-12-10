@@ -1,0 +1,10 @@
+$kind: http-request
+method: POST
+url: "{{base_url}}/api/posts/comments/{{comment_id}}/reply"
+order: 7000
+body:
+  type: json
+  content: |-
+    {
+      "content": "Thanks for your comment!"
+    }

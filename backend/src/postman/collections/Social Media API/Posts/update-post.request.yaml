@@ -1,0 +1,16 @@
+$kind: http-request
+method: PUT
+url: '{{base_url}}/api/posts/update-post/:id'
+order: 7000
+pathVariables:
+  - key: id
+    value: '{{post_id}}'
+body:
+  type: formdata
+  content:
+    - key: title
+      type: text
+      value: Updated title
+    - key: content
+      type: text
+      value: Updated content

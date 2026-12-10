@@ -1,0 +1,13 @@
+$kind: http-request
+method: POST
+url: '{{base_url}}/api/users/verify-account'
+order: 2000
+auth:
+  type: noauth
+body:
+  type: json
+  content: |-
+    {
+      "email": "{{email}}",
+      "code": "{{verification_code}}"
+    }

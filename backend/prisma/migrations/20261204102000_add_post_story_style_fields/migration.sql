@@ -1,0 +1,8 @@
+ALTER TABLE "Post"
+ADD COLUMN "background" TEXT;
+
+ALTER TABLE "Story"
+ADD COLUMN "textX" INTEGER,
+ADD COLUMN "textY" INTEGER,
+ADD COLUMN "angle" INTEGER,
+ADD COLUMN "background" TEXT;

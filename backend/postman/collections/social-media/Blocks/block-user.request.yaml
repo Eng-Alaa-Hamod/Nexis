@@ -1,0 +1,4 @@
+$kind: http-request
+method: POST
+url: "{{base_url}}/api/blocks/{{other_user_id}}/block"
+order: 1000

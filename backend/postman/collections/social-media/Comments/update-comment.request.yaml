@@ -1,0 +1,13 @@
+$kind: http-request
+method: PUT
+url: "{{base_url}}/api/posts/comments/{{comment_id}}"
+order: 4000
+body:
+  type: formdata
+  content:
+    - type: text
+      key: content
+      value: Updated comment!
+    - type: file
+      key: image
+      src: 'C:/Users/lenovo/Desktop/social-media/backend/src/test/photo_test.png'

@@ -1,0 +1,10 @@
+$kind: http-request
+method: PATCH
+url: '{{base_url}}/api/users/update-privacy'
+order: 7000
+body:
+  type: json
+  content: |-
+    {
+      "isPrivate": true
+    }

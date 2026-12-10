@@ -1,0 +1,7 @@
+$kind: http-request
+method: POST
+url: '{{base_url}}/api/stories/toggle-like-story/:id'
+order: 10000
+pathVariables:
+  - key: id
+    value: '{{story_id}}'

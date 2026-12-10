@@ -1,0 +1,16 @@
+$kind: http-request
+method: PUT
+url: '{{base_url}}/api/stories/update-story/:id'
+order: 7000
+pathVariables:
+  - key: id
+    value: '{{story_id}}'
+body:
+  type: formdata
+  content:
+    - key: content
+      type: text
+      value: Updated story text
+    - key: angle
+      type: text
+      value: '15'

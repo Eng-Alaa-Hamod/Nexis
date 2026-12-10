@@ -1,0 +1,7 @@
+$kind: http-request
+method: GET
+url: "{{base_url}}/api/users/search-users?username=alaa&page=1"
+order: 5000
+queryParams:
+  username: alaa
+  page: "1"

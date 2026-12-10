@@ -1,0 +1,23 @@
+$kind: http-request
+method: PATCH
+url: "{{base_url}}/api/users/update-user-data"
+order: 6000
+body:
+  type: formdata
+  content:
+    - type: text
+      key: firstName
+      value: Alaa
+      disabled: false
+    - type: text
+      key: secondName
+      value: Hamod
+      disabled: false
+    - type: text
+      key: bio
+      value: Hello, this is my bio
+      disabled: false
+    - type: file
+      key: avatar
+      src: 'C:/Users/lenovo/Desktop/social-media/backend/src/test/photo_test.png'
+      disabled: false

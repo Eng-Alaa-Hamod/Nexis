@@ -1,0 +1,13 @@
+$kind: http-request
+method: PUT
+url: '{{base_url}}/api/stories/update-story/{{story_id}}'
+order: 7000
+body:
+  type: formdata
+  content:
+    - key: content
+      type: text
+      value: My updated story
+    - key: image
+      type: file
+      src: 'C:/Users/lenovo/Desktop/social-media/backend/src/test/photo_test.png'

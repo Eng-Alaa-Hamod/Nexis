@@ -1,0 +1,7 @@
+$kind: collection
+name: Social Media API
+description: Social media backend API (users, posts, comments, stories, follow, blocks).
+auth:
+  type: bearer
+  credentials:
+    token: '{{token}}'

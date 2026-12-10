@@ -1,0 +1,13 @@
+$kind: http-request
+method: POST
+url: '{{base_url}}/api/posts/:postId/comments/video'
+order: 3000
+pathVariables:
+  - key: postId
+    value: '{{post_id}}'
+body:
+  type: formdata
+  content:
+    - key: content
+      type: text
+      value: Video comment

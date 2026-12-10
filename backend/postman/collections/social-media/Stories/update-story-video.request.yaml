@@ -1,0 +1,13 @@
+$kind: http-request
+method: PUT
+url: '{{base_url}}/api/stories/update-story/{{story_id}}/video'
+order: 8000
+body:
+  type: formdata
+  content:
+    - key: content
+      type: text
+      value: My updated video story
+    - key: video
+      type: file
+      src: 'C:/Users/lenovo/Desktop/social-media/backend/src/test/vedio_test.mp4'

@@ -1,0 +1,4 @@
+$kind: http-request
+method: POST
+url: '{{base_url}}/api/posts/toggle-like-post/{{post_id}}'
+order: 8000

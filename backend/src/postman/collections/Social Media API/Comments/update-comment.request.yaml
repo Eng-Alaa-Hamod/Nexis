@@ -1,0 +1,13 @@
+$kind: http-request
+method: PUT
+url: '{{base_url}}/api/posts/comments/:id'
+order: 4000
+pathVariables:
+  - key: id
+    value: '{{comment_id}}'
+body:
+  type: formdata
+  content:
+    - key: content
+      type: text
+      value: Updated comment

@@ -1,0 +1,22 @@
+$kind: http-request
+method: POST
+url: '{{base_url}}/api/stories/add-story'
+order: 1000
+body:
+  type: formdata
+  content:
+    - key: content
+      type: text
+      value: My story text
+    - key: textX
+      type: text
+      value: '50'
+    - key: textY
+      type: text
+      value: '100'
+    - key: angle
+      type: text
+      value: '0'
+    - key: background
+      type: text
+      value: '#000000'

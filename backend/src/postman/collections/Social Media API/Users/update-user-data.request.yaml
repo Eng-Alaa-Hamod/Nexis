@@ -1,0 +1,16 @@
+$kind: http-request
+method: PATCH
+url: '{{base_url}}/api/users/update-user-data'
+order: 6000
+body:
+  type: formdata
+  content:
+    - key: firstName
+      type: text
+      value: Alaa
+    - key: secondName
+      type: text
+      value: Hamod
+    - key: bio
+      type: text
+      value: Backend developer

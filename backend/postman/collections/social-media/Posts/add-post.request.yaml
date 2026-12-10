@@ -1,0 +1,16 @@
+$kind: http-request
+method: POST
+url: '{{base_url}}/api/posts/add-post'
+order: 1000
+body:
+  type: formdata
+  content:
+    - key: title
+      type: text
+      value: My first post
+    - key: content
+      type: text
+      value: Hello from Postman!
+    - key: image
+      type: file
+      src: 'C:/Users/lenovo/Desktop/social-media/backend/src/test/photo_test.png'

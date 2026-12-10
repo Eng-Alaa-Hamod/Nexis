@@ -1,0 +1,30 @@
+name: Social Media Local
+values:
+  - key: base_url
+    value: 'http://localhost:5000'
+  - key: token
+    secret: true
+    source:
+      provider: postman
+      postman:
+        type: cloud
+        secretId: 46d19f0c-c726-4291-928e-53c9d6826ac7
+        vaultId: ab1f0bad-9357-4215-b12d-1bda0b8e1fa0
+  - key: email
+    value: alaa.hamod@example.com
+  - key: password
+    value: Password123
+  - key: verification_code
+    value: '123456'
+  - key: user_id
+    value: 64f1a2b3c4d5e6f7a8b9c0d1
+  - key: other_user_id
+    value: 64f1a2b3c4d5e6f7a8b9c0d2
+  - key: post_id
+    value: 64f1a2b3c4d5e6f7a8b9c0e1
+  - key: comment_id
+    value: 64f1a2b3c4d5e6f7a8b9c0f1
+  - key: story_id
+    value: 64f1a2b3c4d5e6f7a8b9c0a1
+  - key: title
+    value: ''

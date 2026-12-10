@@ -1,0 +1,4 @@
+$kind: http-request
+method: GET
+url: '{{base_url}}/api/stories/get-story/{{story_id}}'
+order: 5000

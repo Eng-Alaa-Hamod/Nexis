@@ -1,0 +1,190 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Get a free hosted Postgres database in seconds: `npx create-db`
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum FollowStatus {
+  PENDING
+  ACCEPTED
+  REJECTED
+}
+
+model User {
+  id                        String    @id @default(uuid())
+  username                  String    @unique
+  firstName                 String
+  secondName                String
+  email                     String    @unique
+  passwordHash              String
+  avatarUrl                 String?
+  coverUrl                  String?
+  bio                       String?
+  isPrivate                 Boolean   @default(false)
+  isVerified                Boolean   @default(false)
+  verificationCode          String?
+  verificationCodeExpiresAt DateTime?
+  attemptsToVerify          Int       @default(0)
+  attemptsToVerifyExpiresAt DateTime?
+  createdAt                 DateTime  @default(now())
+  updatedAt                 DateTime  @updatedAt
+  posts                     Post[]
+  comments                  Comment[]
+  likes                     Like[]
+  stories                   Story[]
+  storyViews                StoryView[]
+  followers                 follow[]  @relation("following")
+  following                 follow[]  @relation("follower")
+  blockedUsers              block[]   @relation("blocker")
+  blockedBy                 block[]   @relation("blocked")
+  feedDeliveries            FeedDelivery[]
+
+  @@index([username])
+  @@index([email])
+  @@index([firstName, secondName])
+}
+
+model Post {
+  id         String    @id @default(uuid())
+  title      String
+  content    String
+  imageUrl   String?
+  videoUrl   String?
+  imageUrls  String[]  @default([])
+  videoUrls  String[]  @default([])
+  author     User      @relation(fields: [authorId], references: [id])
+  authorId   String
+  likes      Like[]
+  comments   Comment[]
+  feedDeliveries FeedDelivery[]
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
+
+  @@index([id])
+  @@index([title])
+  @@index([authorId, createdAt])
+}
+
+model FeedDelivery {
+  userId      String
+  postId      String
+  deliveredAt DateTime @default(now())
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  post        Post     @relation(fields: [postId], references: [id], onDelete: Cascade)
+
+  @@id([userId, postId])
+  @@index([postId, userId])
+}
+
+model Comment {
+  id        String    @id @default(uuid())
+  content   String
+  post      Post      @relation(fields: [postId], references: [id])
+  postId    String
+  author    User      @relation(fields: [authorId], references: [id])
+  authorId  String
+  imageUrl  String?
+  videoUrl  String?
+  likes     Like[]
+  parent    Comment?  @relation("CommentReplies", fields: [parentId], references: [id], onDelete: Cascade)
+  parentId  String?
+  replies   Comment[] @relation("CommentReplies")
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+
+  @@index([postId, parentId, createdAt])
+  @@index([parentId, createdAt])
+}
+
+model Story {
+  id         String   @id @default(uuid())
+  content    String?
+  imageUrl   String?
+  videoUrl   String?
+  textX      Int?
+  textY      Int?
+  angle      Int?
+  background String?
+  author     User     @relation(fields: [authorId], references: [id])
+  authorId   String
+  likes      Like[]
+  views      StoryView[]
+  createdAt  DateTime @default(now())
+  expiresAt  DateTime
+  updatedAt  DateTime @updatedAt
+
+  @@index([authorId, createdAt])
+  @@index([expiresAt])
+  @@index([id])
+}
+
+model StoryView {
+  storyId  String
+  userId   String
+  viewedAt DateTime @default(now())
+  story    Story    @relation(fields: [storyId], references: [id], onDelete: Cascade)
+  user     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([storyId, userId])
+  @@index([storyId, viewedAt])
+}
+
+model Like {
+  id        String   @id @default(uuid())
+  post      Post?    @relation(fields: [postId], references: [id], onDelete: Cascade)
+  postId    String?
+  user      User     @relation(fields: [userId], references: [id])
+  userId    String
+  comment   Comment? @relation(fields: [commentId], references: [id], onDelete: Cascade)
+  commentId String?
+  story     Story?   @relation(fields: [storyId], references: [id], onDelete: Cascade)
+  storyId   String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([userId, postId])
+  @@unique([userId, commentId])
+  @@unique([userId, storyId])
+  @@index([postId, createdAt])
+  @@index([storyId, createdAt])
+  @@index([commentId])
+}
+
+model follow {
+  id          String       @id @default(uuid())
+  follower    User         @relation("follower", fields: [followerId], references: [id])
+  followerId  String
+  following   User         @relation("following", fields: [followingId], references: [id])
+  followingId String
+  status      FollowStatus @default(PENDING)
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+
+  @@unique([followerId, followingId])
+  @@index([followerId, followingId])
+  @@index([followingId, followerId])
+  @@index([followingId, status, createdAt])
+  @@index([followerId, status, createdAt])
+}
+
+model block {
+  id        String   @id @default(uuid())
+  blocker   User     @relation("blocker", fields: [blockerId], references: [id])
+  blockerId String
+  blocked   User     @relation("blocked", fields: [blockedId], references: [id])
+  blockedId String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([blockerId, blockedId])
+  @@index([blockerId, createdAt])
+  @@index([blockedId, blockerId])
+}
