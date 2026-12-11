@@ -12,7 +12,7 @@ export const getBlockedUsers = createAsyncThunk(
             const token = getState().user.token;
             const params = new URLSearchParams({ page: String(page) });
             const res = await axios.get(
-                `${API_URL}/blocks/blocked-users?${params}`,
+                `${API_URL}/api/blocks/blocked-users?${params}`,
                 getAuthConfig(token)
             );
             return res.data.data;
@@ -28,7 +28,7 @@ export const blockUser = createAsyncThunk(
         try {
             const token = getState().user.token;
             const res = await axios.post(
-                `${API_URL}/blocks/${userId}/block`,
+                `${API_URL}/api/blocks/${userId}/block`,
                 {},
                 getAuthConfig(token)
             );
@@ -45,7 +45,7 @@ export const unblockUser = createAsyncThunk(
         try {
             const token = getState().user.token;
             const res = await axios.delete(
-                `${API_URL}/blocks/${userId}/block`,
+                `${API_URL}/api/blocks/${userId}/block`,
                 getAuthConfig(token)
             );
             return res.data.data.unblockedUserId;

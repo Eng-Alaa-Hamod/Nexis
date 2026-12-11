@@ -14,7 +14,7 @@ export const getFeed = createAsyncThunk(
     async (_, { getState, rejectWithValue }) => {
         try {
             const token = getState().user.token;
-            const res = await axios.get(`${API_URL}/posts/feed`, getAuthConfig(token));
+            const res = await axios.get(`${API_URL}/api/posts/feed`, getAuthConfig(token));
             return res.data.data;
         } catch (error) {
             return rejectWithValue(getErrorMessage(error, "Failed to fetch feed"));
@@ -32,7 +32,7 @@ export const getUserPosts = createAsyncThunk(
             const token = getState().user.token;
             const params = new URLSearchParams({ page: String(page) });
             const res = await axios.get(
-                `${API_URL}/posts/get-user-posts/${userId}?${params}`,
+                `${API_URL}/api/posts/get-user-posts/${userId}?${params}`,
                 getAuthConfig(token)
             );
             return res.data.data;
@@ -47,7 +47,7 @@ export const getPostById = createAsyncThunk(
     async (id, { getState, rejectWithValue }) => {
         try {
             const token = getState().user.token;
-            const res = await axios.get(`${API_URL}/posts/get-post/${id}`, getAuthConfig(token));
+            const res = await axios.get(`${API_URL}/api/posts/get-post/${id}`, getAuthConfig(token));
             return res.data.data.post;
         } catch (error) {
             return rejectWithValue(getErrorMessage(error, "Failed to fetch post"));
@@ -61,7 +61,7 @@ export const getPostByTitle = createAsyncThunk(
         try {
             const token = getState().user.token;
             const res = await axios.get(
-                `${API_URL}/posts/get-post-by-title/${encodeURIComponent(title)}?page=${page}`,
+                `${API_URL}/api/posts/get-post-by-title/${encodeURIComponent(title)}?page=${page}`,
                 getAuthConfig(token)
             );
             return res.data.data;
@@ -87,8 +87,8 @@ export const addPost = createAsyncThunk(
             videoFiles.forEach((file) => formData.append("video", file));
 
             const url = videoFiles.length
-                ? `${API_URL}/posts/add-post/video`
-                : `${API_URL}/posts/add-post`;
+                ? `${API_URL}/api/posts/add-post/video`
+                : `${API_URL}/api/posts/add-post`;
             const res = await axios.post(url, formData, getAuthConfig(token));
             return res.data.data.post;
         } catch (error) {
@@ -113,8 +113,8 @@ export const updatePost = createAsyncThunk(
             videoFiles.forEach((file) => formData.append("video", file));
 
             const url = videoFiles.length
-                ? `${API_URL}/posts/update-post/${id}/video`
-                : `${API_URL}/posts/update-post/${id}`;
+                ? `${API_URL}/api/posts/update-post/${id}/video`
+                : `${API_URL}/api/posts/update-post/${id}`;
             const res = await axios.put(url, formData, getAuthConfig(token));
             return res.data.data.post;
         } catch (error) {
@@ -128,7 +128,7 @@ export const deletePost = createAsyncThunk(
     async (id, { getState, rejectWithValue }) => {
         try {
             const token = getState().user.token;
-            await axios.delete(`${API_URL}/posts/delete-post/${id}`, getAuthConfig(token));
+            await axios.delete(`${API_URL}/api/posts/delete-post/${id}`, getAuthConfig(token));
             return id;
         } catch (error) {
             return rejectWithValue(getErrorMessage(error, "Failed to delete post"));
@@ -142,7 +142,7 @@ export const toggleLikePost = createAsyncThunk(
         try {
             const token = getState().user.token;
             const res = await axios.post(
-                `${API_URL}/posts/toggle-like-post/${id}`,
+                `${API_URL}/api/posts/toggle-like-post/${id}`,
                 {},
                 getAuthConfig(token)
             );
@@ -160,7 +160,7 @@ export const getPostLikes = createAsyncThunk(
             const token = getState().user.token;
             const params = new URLSearchParams({ page: String(page) });
             const res = await axios.get(
-                `${API_URL}/posts/get-post/${postId}/likes?${params}`,
+                `${API_URL}/api/posts/get-post/${postId}/likes?${params}`,
                 getAuthConfig(token)
             );
             return { postId, ...res.data.data };

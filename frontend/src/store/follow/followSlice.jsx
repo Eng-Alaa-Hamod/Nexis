@@ -20,7 +20,7 @@ export const getFollowRequests = createAsyncThunk(
             const token = getState().user.token;
             const params = new URLSearchParams({ page: String(page) });
             const res = await axios.get(
-                `${API_URL}/users/follow-requests?${params}`,
+                `${API_URL}/api/users/follow-requests?${params}`,
                 getAuthConfig(token)
             );
             return res.data.data;
@@ -37,7 +37,7 @@ export const getFollowers = createAsyncThunk(
             const token = getState().user.token;
             const params = new URLSearchParams({ page: String(page) });
             const res = await axios.get(
-                `${API_URL}/users/${userId}/followers?${params}`,
+                `${API_URL}/api/users/${userId}/followers?${params}`,
                 getAuthConfig(token)
             );
             return { userId, ...res.data.data };
@@ -54,7 +54,7 @@ export const getFollowing = createAsyncThunk(
             const token = getState().user.token;
             const params = new URLSearchParams({ page: String(page) });
             const res = await axios.get(
-                `${API_URL}/users/${userId}/following?${params}`,
+                `${API_URL}/api/users/${userId}/following?${params}`,
                 getAuthConfig(token)
             );
             return { userId, ...res.data.data };
@@ -70,7 +70,7 @@ export const checkFollowStatus = createAsyncThunk(
         try {
             const token = getState().user.token;
             const res = await axios.get(
-                `${API_URL}/users/${userId}/follow/status`,
+                `${API_URL}/api/users/${userId}/follow/status`,
                 getAuthConfig(token)
             );
             return { userId, status: res.data.data.status };
@@ -86,7 +86,7 @@ export const followUser = createAsyncThunk(
         try {
             const token = getState().user.token;
             const res = await axios.post(
-                `${API_URL}/users/${userId}/follow`,
+                `${API_URL}/api/users/${userId}/follow`,
                 {},
                 getAuthConfig(token)
             );
@@ -106,7 +106,7 @@ export const unfollowUser = createAsyncThunk(
         try {
             const token = getState().user.token;
             await axios.delete(
-                `${API_URL}/users/${userId}/follow`,
+                `${API_URL}/api/users/${userId}/follow`,
                 getAuthConfig(token)
             );
             return { userId, status: "NONE" };
@@ -122,7 +122,7 @@ export const acceptFollowRequest = createAsyncThunk(
         try {
             const token = getState().user.token;
             const res = await axios.patch(
-                `${API_URL}/users/follow-requests/${userId}`,
+                `${API_URL}/api/users/follow-requests/${userId}`,
                 {},
                 getAuthConfig(token)
             );
@@ -139,7 +139,7 @@ export const rejectFollowRequest = createAsyncThunk(
         try {
             const token = getState().user.token;
             const res = await axios.delete(
-                `${API_URL}/users/follow-requests/${userId}`,
+                `${API_URL}/api/users/follow-requests/${userId}`,
                 getAuthConfig(token)
             );
             return res.data.data;

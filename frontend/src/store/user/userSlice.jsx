@@ -21,7 +21,7 @@ export const register = createAsyncThunk(
                 formData.append("avatar", avatar);
             }
 
-            const res = await axios.post(`${API_URL}/users/register`, formData);
+            const res = await axios.post(`${API_URL}/api/users/register`, formData);
             return res.data.data.user;
         } catch (error) {
             return rejectWithValue(getErrorMessage(error, "Registration failed"));
@@ -33,7 +33,7 @@ export const login = createAsyncThunk(
     "user/login",
     async ({ email, password }, { rejectWithValue }) => {
         try {
-            const res = await axios.post(`${API_URL}/users/login`, { email, password });
+            const res = await axios.post(`${API_URL}/api/users/login`, { email, password });
             return res.data.data;
         } catch (error) {
             return rejectWithValue(getErrorMessage(error, "Login failed"));
@@ -45,7 +45,7 @@ export const verifyAccount = createAsyncThunk(
     "user/verifyAccount",
     async ({ email, code }, { rejectWithValue }) => {
         try {
-            const res = await axios.post(`${API_URL}/users/verify-account`, { email, code });
+            const res = await axios.post(`${API_URL}/api/users/verify-account`, { email, code });
             return res.data.data;
         } catch (error) {
             return rejectWithValue(getErrorMessage(error, "Account verification failed"));
@@ -57,7 +57,7 @@ export const resendVerification = createAsyncThunk(
     "user/resendVerification",
     async (email, { rejectWithValue }) => {
         try {
-            const res = await axios.post(`${API_URL}/users/resend-verification`, { email });
+            const res = await axios.post(`${API_URL}/api/users/resend-verification`, { email });
             return res.data.message;
         } catch (error) {
             return rejectWithValue(getErrorMessage(error, "Failed to resend verification code"));
@@ -71,7 +71,7 @@ export const getUserById = createAsyncThunk(
         try {
             const token = getState().user.token;
             const res = await axios.get(
-                `${API_URL}/users/get-user-data/${id}`,
+                `${API_URL}/api/users/get-user-data/${id}`,
                 getAuthConfig(token)
             );
             return res.data.data.user;
@@ -104,7 +104,7 @@ export const updateUserData = createAsyncThunk(
             }
 
             const res = await axios.patch(
-                `${API_URL}/users/update-user-data`,
+                `${API_URL}/api/users/update-user-data`,
                 payload,
                 config
             );
@@ -124,7 +124,7 @@ export const updateUserCover = createAsyncThunk(
             formData.append("cover", cover);
 
             const res = await axios.patch(
-                `${API_URL}/users/update-cover-image`,
+                `${API_URL}/api/users/update-cover-image`,
                 formData,
                 getAuthConfig(token)
             );
@@ -141,7 +141,7 @@ export const updatePrivacy = createAsyncThunk(
         try {
             const token = getState().user.token;
             const res = await axios.patch(
-                `${API_URL}/users/update-privacy`,
+                `${API_URL}/api/users/update-privacy`,
                 { isPrivate },
                 getAuthConfig(token)
             );
@@ -159,7 +159,7 @@ export const searchUsers = createAsyncThunk(
             const token = getState().user.token;
             const params = new URLSearchParams({ username, page: String(page) });
             const res = await axios.get(
-                `${API_URL}/users/search-users?${params}`,
+                `${API_URL}/api/users/search-users?${params}`,
                 getAuthConfig(token)
             );
             return res.data.data.users;

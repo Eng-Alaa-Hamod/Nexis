@@ -30,7 +30,7 @@ const PostById = () => {
   }, [dispatch, postId]);
 
   return (
-    <main className="mx-auto w-full max-w-2xl px-4 py-6">
+    <main className="mx-auto w-full px-4 py-6">
       <Link
         to="/feed"
         className="mb-5 inline-flex items-center gap-2 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"

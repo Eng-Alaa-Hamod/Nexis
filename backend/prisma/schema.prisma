@@ -19,33 +19,44 @@ enum FollowStatus {
 }
 
 model User {
-  id                        String    @id @default(uuid())
-  username                  String    @unique
+  id                        String            @id @default(uuid())
+  username                  String            @unique
   firstName                 String
   secondName                String
-  email                     String    @unique
+  email                     String            @unique
   passwordHash              String
   avatarUrl                 String?
   coverUrl                  String?
   bio                       String?
-  isPrivate                 Boolean   @default(false)
-  isVerified                Boolean   @default(false)
+  isPrivate                 Boolean           @default(false)
+  isVerified                Boolean           @default(false)
+  isOnline                  Boolean           @default(false)
+  lastSeenAt                DateTime          @default(now())
   verificationCode          String?
   verificationCodeExpiresAt DateTime?
-  attemptsToVerify          Int       @default(0)
+  attemptsToVerify          Int               @default(0)
   attemptsToVerifyExpiresAt DateTime?
-  createdAt                 DateTime  @default(now())
-  updatedAt                 DateTime  @updatedAt
+  createdAt                 DateTime          @default(now())
+  updatedAt                 DateTime          @updatedAt
   posts                     Post[]
   comments                  Comment[]
   likes                     Like[]
   stories                   Story[]
   storyViews                StoryView[]
-  followers                 follow[]  @relation("following")
-  following                 follow[]  @relation("follower")
-  blockedUsers              block[]   @relation("blocker")
-  blockedBy                 block[]   @relation("blocked")
+  followers                 follow[]          @relation("following")
+  following                 follow[]          @relation("follower")
+  blockedUsers              block[]           @relation("blocker")
+  blockedBy                 block[]           @relation("blocked")
   feedDeliveries            FeedDelivery[]
+  sentMessages              Message[]         @relation("sentMessages")
+  receivedMessages          Message[]         @relation("receivedMessages")
+  readMessages              Message[]         @relation("MessageReads")
+  deliveredMessages         Message[]         @relation("MessageDeliveries")
+  chatRooms                 ChatRoom[]        @relation("ChatRoomMembers")
+  adminChatRooms            ChatRoom[]        @relation("ChatRoomAdmins")
+  likedMessages             LikeMessage[]
+  typingStates              ChatTypingState[]
+  viewedEphemeralMessages   Message[]         @relation("EphemeralMessageViewers")
 
   @@index([username])
   @@index([email])
@@ -53,20 +64,20 @@ model User {
 }
 
 model Post {
-  id         String    @id @default(uuid())
-  title      String
-  content    String
-  imageUrl   String?
-  videoUrl   String?
-  imageUrls  String[]  @default([])
-  videoUrls  String[]  @default([])
-  author     User      @relation(fields: [authorId], references: [id])
-  authorId   String
-  likes      Like[]
-  comments   Comment[]
+  id             String         @id @default(uuid())
+  title          String
+  content        String
+  imageUrl       String?
+  videoUrl       String?
+  imageUrls      String[]       @default([])
+  videoUrls      String[]       @default([])
+  author         User           @relation(fields: [authorId], references: [id])
+  authorId       String
+  likes          Like[]
+  comments       Comment[]
   feedDeliveries FeedDelivery[]
-  createdAt  DateTime  @default(now())
-  updatedAt  DateTime  @updatedAt
+  createdAt      DateTime       @default(now())
+  updatedAt      DateTime       @updatedAt
 
   @@index([id])
   @@index([title])
@@ -105,7 +116,7 @@ model Comment {
 }
 
 model Story {
-  id         String   @id @default(uuid())
+  id         String      @id @default(uuid())
   content    String?
   imageUrl   String?
   videoUrl   String?
@@ -113,13 +124,13 @@ model Story {
   textY      Int?
   angle      Int?
   background String?
-  author     User     @relation(fields: [authorId], references: [id])
+  author     User        @relation(fields: [authorId], references: [id])
   authorId   String
   likes      Like[]
   views      StoryView[]
-  createdAt  DateTime @default(now())
+  createdAt  DateTime    @default(now())
   expiresAt  DateTime
-  updatedAt  DateTime @updatedAt
+  updatedAt  DateTime    @updatedAt
 
   @@index([authorId, createdAt])
   @@index([expiresAt])
@@ -187,4 +198,91 @@ model block {
   @@unique([blockerId, blockedId])
   @@index([blockerId, createdAt])
   @@index([blockedId, blockerId])
+}
+
+model Message {
+  id          String    @id @default(uuid())
+  sender      User      @relation("sentMessages", fields: [senderId], references: [id])
+  senderId    String
+  receiver    User?     @relation("receivedMessages", fields: [receiverId], references: [id])
+  receiverId  String?
+  content     String?
+  imageUrls   String[]  @default([])
+  videoUrls   String[]  @default([])
+  isDeleted   Boolean   @default(false)
+  isEphemeral Boolean   @default(false)
+  expiresAt   DateTime?
+  openedAt    DateTime?
+  isRead      Boolean   @default(false)
+  readBy      User[]    @relation("MessageReads")
+  isEdited    Boolean   @default(false)
+  isDelivered Boolean   @default(false)
+  deliveredTo User[]    @relation("MessageDeliveries")
+  viewedBy    User[]    @relation("EphemeralMessageViewers")
+
+  createdAt  DateTime      @default(now())
+  updatedAt  DateTime      @updatedAt
+  chatRoom   ChatRoom?     @relation(fields: [chatRoomId], references: [id])
+  chatRoomId String?
+  likes      LikeMessage[]
+  replyTo    Message?      @relation("MessageReplies", fields: [replyToId], references: [id], onDelete: SetNull)
+  replyToId  String?
+  replies    Message[]     @relation("MessageReplies")
+
+  @@index([senderId, receiverId, createdAt])
+  @@index([receiverId, senderId, createdAt])
+  @@index([chatRoomId, createdAt])
+  @@index([senderId, chatRoomId, createdAt])
+  @@index([receiverId, chatRoomId, createdAt])
+  @@index([isRead, createdAt])
+  @@index([isDelivered, createdAt])
+  @@index([isEdited, createdAt])
+  @@index([isDeleted, createdAt])
+  @@index([isEphemeral, expiresAt])
+  @@index([expiresAt])
+  @@index([senderId, isRead, createdAt])
+  @@index([receiverId, isRead, createdAt])
+  @@index([senderId, isDelivered, createdAt])
+  @@index([receiverId, isDelivered, createdAt])
+  @@index([senderId, isEdited, createdAt])
+  @@index([receiverId, isEdited, createdAt])
+  @@index([createdAt])
+}
+
+model ChatRoom {
+  id           String            @id @default(uuid())
+  admins       User[]            @relation("ChatRoomAdmins")
+  name         String?
+  members      User[]            @relation("ChatRoomMembers")
+  messages     Message[]
+  typingStates ChatTypingState[]
+  isPrivate    Boolean           @default(false)
+  isGroup      Boolean           @default(false)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([name])
+}
+
+model ChatTypingState {
+  userId     String
+  chatRoomId String
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  chatRoom   ChatRoom @relation(fields: [chatRoomId], references: [id], onDelete: Cascade)
+  updatedAt  DateTime @updatedAt
+
+  @@id([userId, chatRoomId])
+  @@index([chatRoomId, updatedAt])
+}
+
+model LikeMessage {
+  userId    String
+  messageId String
+  user      User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  message   Message @relation(fields: [messageId], references: [id], onDelete: Cascade)
+
+  @@id([userId, messageId])
+  @@unique([userId, messageId])
+  @@index([messageId, userId])
 }

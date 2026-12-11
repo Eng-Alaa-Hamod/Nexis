@@ -29,7 +29,7 @@ export const getCommentReplies = createAsyncThunk(
             const token = getState().user.token;
             const params = new URLSearchParams({ page: String(page) });
             const res = await axios.get(
-                `${API_URL}/posts/comments/${commentId}/replies?${params}`,
+                `${API_URL}/api/posts/comments/${commentId}/replies?${params}`,
                 getAuthConfig(token)
             );
             return { commentId, ...res.data.data };
@@ -50,8 +50,8 @@ export const addComment = createAsyncThunk(
             else if (image) formData.append("image", image);
 
             const url = video
-                ? `${API_URL}/posts/${postId}/comments/video`
-                : `${API_URL}/posts/${postId}/comments`;
+                ? `${API_URL}/api/posts/${postId}/comments/video`
+                : `${API_URL}/api/posts/${postId}/comments`;
 
             const res = await axios.post(url, formData, getAuthConfig(token));
             return { postId, comment: res.data.data.comment };
@@ -72,8 +72,8 @@ export const updateComment = createAsyncThunk(
             if (image) formData.append("image", image);
 
             const url = video
-                ? `${API_URL}/posts/comments/${id}/video`
-                : `${API_URL}/posts/comments/${id}`;
+                ? `${API_URL}/api/posts/comments/${id}/video`
+                : `${API_URL}/api/posts/comments/${id}`;
 
             const res = await axios.put(url, formData, getAuthConfig(token));
             return res.data.data.comment;
@@ -91,7 +91,7 @@ export const deleteComment = createAsyncThunk(
             const token = state.user.token;
             const parentId = Object.entries(state.comment.repliesByCommentId)
                 .find(([, replies]) => replies.items?.some((reply) => reply.id === id))?.[0];
-            await axios.delete(`${API_URL}/posts/comments/${id}`, getAuthConfig(token));
+            await axios.delete(`${API_URL}/api/posts/comments/${id}`, getAuthConfig(token));
             return { id, parentId };
         } catch (error) {
             return rejectWithValue(getErrorMessage(error, "Failed to delete comment"));
@@ -105,7 +105,7 @@ export const replyToComment = createAsyncThunk(
         try {
             const token = getState().user.token;
             const res = await axios.post(
-                `${API_URL}/posts/comments/${parentId}/reply`,
+                `${API_URL}/api/posts/comments/${parentId}/reply`,
                 { content },
                 getAuthConfig(token)
             );
@@ -122,7 +122,7 @@ export const toggleLikeComment = createAsyncThunk(
         try {
             const token = getState().user.token;
             const res = await axios.post(
-                `${API_URL}/posts/comments/${id}/like`,
+                `${API_URL}/api/posts/comments/${id}/like`,
                 {},
                 getAuthConfig(token)
             );

@@ -6,6 +6,7 @@ import AppSidebar from './components/layout/AppSidebar.jsx'
 import { useIsMobile } from './hooks/use-mobile'
 import { BottomNavbar } from './components/layout/bottomNavbar.jsx'
 import MainSpinnerPages from './components/spinner/MainSpinnerPages.jsx'
+import { useSocket } from './hooks/useSocket'
 
 const Login = lazy(() => import('./pages/auth/Login.jsx'))
 const Signup = lazy(() => import('./pages/auth/Signup.jsx'))
@@ -28,6 +29,8 @@ function ResponsiveLayout() {
 }
 
 function App() {
+  useSocket();
+
   return (
     <Suspense fallback={<MainSpinnerPages />}>
       <Routes>

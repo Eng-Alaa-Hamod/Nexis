@@ -16,7 +16,7 @@ export const getStories = createAsyncThunk(
             const token = getState().user.token;
             const params = new URLSearchParams({ page: String(page) });
             const res = await axios.get(
-                `${API_URL}/stories/get-stories?${params}`,
+                `${API_URL}/api/stories/get-stories?${params}`,
                 getAuthConfig(token)
             );
             return { ...res.data.data, page };
@@ -31,7 +31,7 @@ export const getMyStories = createAsyncThunk(
     async (_, { getState, rejectWithValue }) => {
         try {
             const token = getState().user.token;
-            const res = await axios.get(`${API_URL}/stories/get-my-stories`, getAuthConfig(token));
+            const res = await axios.get(`${API_URL}/api/stories/get-my-stories`, getAuthConfig(token));
             return res.data.data.stories;
         } catch (error) {
             return rejectWithValue(getErrorMessage(error, "Failed to fetch my stories"));
@@ -44,7 +44,7 @@ export const getStoryById = createAsyncThunk(
     async (id, { getState, rejectWithValue }) => {
         try {
             const token = getState().user.token;
-            const res = await axios.get(`${API_URL}/stories/get-story/${id}`, getAuthConfig(token));
+            const res = await axios.get(`${API_URL}/api/stories/get-story/${id}`, getAuthConfig(token));
             return res.data.data.story;
         } catch (error) {
             return rejectWithValue(getErrorMessage(error, "Failed to fetch story"));
@@ -67,8 +67,8 @@ export const addStory = createAsyncThunk(
             else if (image) formData.append("image", image);
 
             const url = video
-                ? `${API_URL}/stories/add-story/video`
-                : `${API_URL}/stories/add-story`;
+                ? `${API_URL}/api/stories/add-story/video`
+                : `${API_URL}/api/stories/add-story`;
             const res = await axios.post(url, formData, getAuthConfig(token));
             return res.data.data.story;
         } catch (error) {
@@ -92,8 +92,8 @@ export const updateStory = createAsyncThunk(
             else if (image) formData.append("image", image);
 
             const url = video
-                ? `${API_URL}/stories/update-story/${id}/video`
-                : `${API_URL}/stories/update-story/${id}`;
+                ? `${API_URL}/api/stories/update-story/${id}/video`
+                : `${API_URL}/api/stories/update-story/${id}`;
             const res = await axios.put(url, formData, getAuthConfig(token));
             return res.data.data.story;
         } catch (error) {
@@ -107,7 +107,7 @@ export const deleteStory = createAsyncThunk(
     async (id, { getState, rejectWithValue }) => {
         try {
             const token = getState().user.token;
-            await axios.delete(`${API_URL}/stories/delete-story/${id}`, getAuthConfig(token));
+            await axios.delete(`${API_URL}/api/stories/delete-story/${id}`, getAuthConfig(token));
             return id;
         } catch (error) {
             return rejectWithValue(getErrorMessage(error, "Failed to delete story"));
@@ -120,7 +120,7 @@ export const toggleLikeStory = createAsyncThunk(
     async (id, { getState, rejectWithValue }) => {
         try {
             const token = getState().user.token;
-            await axios.post(`${API_URL}/stories/toggle-like-story/${id}`, {}, getAuthConfig(token));
+            await axios.post(`${API_URL}/api/stories/toggle-like-story/${id}`, {}, getAuthConfig(token));
             return id;
         } catch (error) {
             return rejectWithValue(getErrorMessage(error, "Failed to update story like"));
@@ -135,7 +135,7 @@ export const getStoryLikes = createAsyncThunk(
             const token = getState().user.token;
             const params = new URLSearchParams({ page: String(page) });
             const res = await axios.get(
-                `${API_URL}/stories/get-story/${id}/likes?${params}`,
+                `${API_URL}/api/stories/get-story/${id}/likes?${params}`,
                 getAuthConfig(token)
             );
             return { storyId: id, ...res.data.data };
@@ -151,7 +151,7 @@ export const recordStoryView = createAsyncThunk(
         try {
             const token = getState().user.token;
             await axios.post(
-                `${API_URL}/stories/record-story-view/${id}`,
+                `${API_URL}/api/stories/record-story-view/${id}`,
                 { userId },
                 getAuthConfig(token)
             );
@@ -169,7 +169,7 @@ export const getStoryViews = createAsyncThunk(
             const token = getState().user.token;
             const params = new URLSearchParams({ page: String(page) });
             const res = await axios.get(
-                `${API_URL}/stories/get-story/${id}/views?${params}`,
+                `${API_URL}/api/stories/get-story/${id}/views?${params}`,
                 getAuthConfig(token)
             );
             return { storyId: id, ...res.data.data };

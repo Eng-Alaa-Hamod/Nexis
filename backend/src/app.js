@@ -10,36 +10,10 @@ import blockRouter from "./routes/block.route.js";
 import followRouter from "./routes/follow.route.js";
 import { FAIL } from "./utils/HttpStatusText.js";
 import { globalErrorHandler } from "./middleware/globalErrorHandler.js";
+import allowedOrigins from "./utils/allowedOrigins.js";
 
 const app = express();
 app.use(helmet());
-
-let allowedOrigins = [];
-
-if (process.env.NODE_ENV === "production") {
-    const clientUrl = process.env.CLIENT_URL?.trim();
-
-    if (!clientUrl) {
-        throw new Error("CLIENT_URL must be set in production.");
-    }
-
-    let url;
-    try {
-        url = new URL(clientUrl);
-    } catch {
-        throw new Error("CLIENT_URL must be a valid HTTP(S) URL in production.");
-    }
-
-    if (url.protocol !== "http:" && url.protocol !== "https:") {
-        throw new Error("CLIENT_URL must be a valid HTTP(S) URL in production.");
-    }
-
-    allowedOrigins = [url.origin];
-}
-
-if (process.env.NODE_ENV === "development") {
-    allowedOrigins = ["http://localhost:5173"];
-}
 
 app.use(cors({
     origin: allowedOrigins

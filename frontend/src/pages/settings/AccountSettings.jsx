@@ -168,7 +168,7 @@ const AccountSettings = () => {
   };
 
   return (
-    <main className="mx-auto w-full max-w-3xl space-y-6 px-4 py-6">
+    <main className="mx-auto w-full space-y-6 px-4 py-6">
       <header>
         <div className="flex items-start gap-3">
           <span className="mt-1 grid size-10 shrink-0 place-items-center rounded-xl bg-indigo-50 text-indigo-600 dark:bg-indigo-500/10 dark:text-indigo-300">

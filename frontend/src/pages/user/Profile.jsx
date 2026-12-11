@@ -1,7 +1,17 @@
 import { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { Link, useNavigate, useParams } from "react-router-dom";
-import { CalendarDays, Lock, Plus, Settings, Share2, UserCheck, UserPlus, UserRoundX, X } from "lucide-react";
+import {
+  CalendarDays,
+  Lock,
+  Plus,
+  Settings,
+  Share2,
+  UserCheck,
+  UserPlus,
+  UserRoundX,
+  X,
+} from "lucide-react";
 import Post from "@/components/post/Post";
 import PostSkeleton from "@/components/post/PostSkeleton";
 import ShareButton from "@/components/share/ShareButton";
@@ -12,7 +22,13 @@ import Spinner from "@/components/spinner/spinner";
 import { blockUser } from "@/store/block/blockSlice";
 import { getUserPosts } from "@/store/post/postSlice";
 import { getUserById } from "@/store/user/userSlice";
-import { checkFollowStatus, followUser, getFollowers, getFollowing, unfollowUser } from "@/store/follow/followSlice";
+import {
+  checkFollowStatus,
+  followUser,
+  getFollowers,
+  getFollowing,
+  unfollowUser,
+} from "@/store/follow/followSlice";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import {
   Drawer,
@@ -75,10 +91,13 @@ const Profile = () => {
     hasMoreUserPosts,
     isUserPostsLoading,
     userPostsError,
-  } =
-    useSelector((state) => state.post);
-  const { user: loggedUser, viewedUser, isLoading: isUserLoading, error: userError } =
-    useSelector((state) => state.user);
+  } = useSelector((state) => state.post);
+  const {
+    user: loggedUser,
+    viewedUser,
+    isLoading: isUserLoading,
+    error: userError,
+  } = useSelector((state) => state.user);
   const { isBlocking } = useSelector((state) => state.block);
   const {
     followers,
@@ -93,7 +112,7 @@ const Profile = () => {
     followingRequestedPage,
     hasMoreFollowing,
     error: followError,
-    isActionLoading
+    isActionLoading,
   } = useSelector((state) => state.follow);
   const followStatus = followStatuses[userId] ?? "NONE";
   const isOwnProfile = loggedUser?.id === userId;
@@ -128,17 +147,22 @@ const Profile = () => {
   };
 
   const profile = viewedUser?.id === userId ? viewedUser : null;
-  const fullName = profile ? `${profile.firstName} ${profile.secondName}`.trim() : "";
+  const fullName = profile
+    ? `${profile.firstName} ${profile.secondName}`.trim()
+    : "";
   const fallbackName = fullName ? fullName.slice(0, 2).toUpperCase() : "?";
   const joinedDate = profile?.createdAt
     ? format(new Date(profile.createdAt), "MMMM yyyy")
     : "";
-    
+
   const list = followList === "followers" ? followers : following;
-  const isListLoading = followList === "followers" ? isLoadingFollowers : isLoadingFollowing;
+  const isListLoading =
+    followList === "followers" ? isLoadingFollowers : isLoadingFollowing;
   const listPage = followList === "followers" ? followersPage : followingPage;
   const listRequestedPage =
-    followList === "followers" ? followersRequestedPage : followingRequestedPage;
+    followList === "followers"
+      ? followersRequestedPage
+      : followingRequestedPage;
   const hasMoreFollowList =
     followList === "followers" ? hasMoreFollowers : hasMoreFollowing;
 
@@ -153,7 +177,7 @@ const Profile = () => {
     dispatch(getUserPosts({ userId, page: userPostsPage + 1 }));
 
   return (
-    <main className="mx-auto w-full max-w-2xl px-4 py-6">
+    <main className="mx-auto w-full px-4 py-6">
       {isUserLoading && !profile && <ProfileHeaderSkeleton />}
       {userError && (
         <InlineAlert
@@ -165,7 +189,7 @@ const Profile = () => {
 
       {profile && (
         <section className="mb-5 overflow-hidden rounded-2xl border bg-card">
-          <div className="h-44 bg-muted sm:h-52">
+          <div className="h-48 overflow-hidden bg-muted sm:h-52">
             <img
               src={profile.coverUrl || signBackground}
               alt=""
@@ -176,8 +200,12 @@ const Profile = () => {
           <div className="px-5 pb-5">
             <div className="-mt-16 flex items-end justify-between">
               <Avatar className="size-32 border-4 border-card sm:size-36">
-                {profile.avatarUrl && <AvatarImage src={profile.avatarUrl} alt={fullName} />}
-                <AvatarFallback className="text-xl font-semibold">{fallbackName}</AvatarFallback>
+                {profile.avatarUrl && (
+                  <AvatarImage src={profile.avatarUrl} alt={fullName} />
+                )}
+                <AvatarFallback className="text-xl font-semibold">
+                  {fallbackName}
+                </AvatarFallback>
               </Avatar>
 
               {isOwnProfile ? (
@@ -264,10 +292,18 @@ const Profile = () => {
             <div className="mt-3">
               <div className="flex items-center gap-1.5">
                 <h1 className="text-xl font-bold">{fullName}</h1>
-                {profile.isPrivate && <Lock className="size-4 text-muted-foreground" />}
+                {profile.isPrivate && (
+                  <Lock className="size-4 text-muted-foreground" />
+                )}
               </div>
-              <p className="text-sm text-muted-foreground">@{profile.username}</p>
-              {profile.bio && <p className="mt-3 whitespace-pre-wrap text-sm">{profile.bio}</p>}
+              <p className="text-sm text-muted-foreground">
+                @{profile.username}
+              </p>
+              {profile.bio && (
+                <p className="mt-3 whitespace-pre-wrap text-sm">
+                  {profile.bio}
+                </p>
+              )}
               {joinedDate && (
                 <p className="mt-3 flex items-center gap-2 text-sm text-muted-foreground">
                   <CalendarDays className="size-4" />
@@ -282,7 +318,9 @@ const Profile = () => {
                 className="flex flex-col items-center gap-0.5 text-sm"
                 onClick={() => openFollowList("followers")}
               >
-                <strong className="text-base">{profile.stats?.followers ?? 0}</strong>
+                <strong className="text-base">
+                  {profile.stats?.followers ?? 0}
+                </strong>
                 <span className="text-muted-foreground">Followers</span>
               </button>
               <button
@@ -290,11 +328,15 @@ const Profile = () => {
                 className="flex flex-col items-center gap-0.5 text-sm"
                 onClick={() => openFollowList("following")}
               >
-                <strong className="text-base">{profile.stats?.following ?? 0}</strong>
+                <strong className="text-base">
+                  {profile.stats?.following ?? 0}
+                </strong>
                 <span className="text-muted-foreground">Following</span>
               </button>
               <div className="flex flex-col items-center gap-0.5 text-sm">
-                <strong className="text-base">{profile.stats?.posts ?? userPostsTotal}</strong>
+                <strong className="text-base">
+                  {profile.stats?.posts ?? userPostsTotal}
+                </strong>
                 <span className="text-muted-foreground">Posts</span>
               </div>
             </div>
@@ -302,7 +344,6 @@ const Profile = () => {
         </section>
       )}
 
-      
       {isUserPostsLoading && userPosts.length === 0 && (
         <div role="status" aria-busy="true" className="mb-5 space-y-5">
           <span className="sr-only">Loading posts...</span>
@@ -319,7 +360,7 @@ const Profile = () => {
               getUserPosts({
                 userId,
                 page: userPostsRequestedPage || 1,
-              })
+              }),
             )
           }
           className="my-4"
@@ -328,7 +369,11 @@ const Profile = () => {
       {!isUserPostsLoading && !userPostsError && userPosts.length === 0 && (
         <EmptyState
           title="No posts yet"
-          description={isOwnProfile ? "Share your first post with your community." : undefined}
+          description={
+            isOwnProfile
+              ? "Share your first post with your community."
+              : undefined
+          }
           action={
             isOwnProfile ? (
               <Link
@@ -341,7 +386,7 @@ const Profile = () => {
           }
         />
       )}
-      
+
       <InfiniteScroll
         dataLength={userPosts.length}
         next={loadMoreUserPosts}
@@ -373,9 +418,13 @@ const Profile = () => {
           <div className="flex h-full min-h-0 flex-col">
             <header className="flex shrink-0 items-center justify-between border-b px-4 py-3">
               <div>
-                <DrawerTitle>{followList === "followers" ? "Followers" : "Following"}</DrawerTitle>
+                <DrawerTitle>
+                  {followList === "followers" ? "Followers" : "Following"}
+                </DrawerTitle>
                 <DrawerDescription className="sr-only">
-                  {followList === "followers" ? "Accounts following this user" : "Accounts followed by this user"}
+                  {followList === "followers"
+                    ? "Accounts following this user"
+                    : "Accounts followed by this user"}
                 </DrawerDescription>
               </div>
               <DrawerClose
@@ -390,9 +439,14 @@ const Profile = () => {
               className="min-h-0 flex-1 overflow-y-auto"
             >
               {isListLoading && list.length === 0 && (
-                <div role="status" aria-busy="true" className="space-y-1 px-4 py-2">
+                <div
+                  role="status"
+                  aria-busy="true"
+                  className="space-y-1 px-4 py-2"
+                >
                   <span className="sr-only">
-                    Loading {followList === "followers" ? "followers" : "following"}...
+                    Loading{" "}
+                    {followList === "followers" ? "followers" : "following"}...
                   </span>
                   {Array.from({ length: 5 }, (_, index) => (
                     <div
@@ -415,13 +469,13 @@ const Profile = () => {
                           getFollowers({
                             userId,
                             page: listRequestedPage || 1,
-                          })
+                          }),
                         )
                       : dispatch(
                           getFollowing({
                             userId,
                             page: listRequestedPage || 1,
-                          })
+                          }),
                         )
                   }
                   className="mx-4 my-3"
@@ -429,7 +483,11 @@ const Profile = () => {
               )}
               {!isListLoading && list.length === 0 && !followError && (
                 <EmptyState
-                  title={followList === "followers" ? "No followers yet" : "Not following anyone yet"}
+                  title={
+                    followList === "followers"
+                      ? "No followers yet"
+                      : "Not following anyone yet"
+                  }
                   className="mx-4 my-3 border-0"
                 />
               )}
@@ -441,7 +499,7 @@ const Profile = () => {
                   followList &&
                   hasMoreFollowList &&
                   !isListLoading &&
-                  !followError
+                  !followError,
                 )}
                 loader={
                   <div role="status" className="flex justify-center py-4">
@@ -454,7 +512,8 @@ const Profile = () => {
                 scrollThreshold="150px"
               >
                 {list.map((listedUser) => {
-                  const name = `${listedUser.firstName} ${listedUser.secondName}`.trim();
+                  const name =
+                    `${listedUser.firstName} ${listedUser.secondName}`.trim();
                   return (
                     <button
                       type="button"
@@ -466,12 +525,18 @@ const Profile = () => {
                       className="flex w-full items-center gap-3 px-4 py-3 text-left hover:bg-muted"
                     >
                       <Avatar>
-                        {listedUser.avatarUrl && <AvatarImage src={listedUser.avatarUrl} alt={name} />}
-                        <AvatarFallback>{name.slice(0, 2).toUpperCase()}</AvatarFallback>
+                        {listedUser.avatarUrl && (
+                          <AvatarImage src={listedUser.avatarUrl} alt={name} />
+                        )}
+                        <AvatarFallback>
+                          {name.slice(0, 2).toUpperCase()}
+                        </AvatarFallback>
                       </Avatar>
                       <div className="min-w-0">
                         <p className="truncate font-semibold">{name}</p>
-                        <p className="truncate text-sm text-muted-foreground">@{listedUser.username}</p>
+                        <p className="truncate text-sm text-muted-foreground">
+                          @{listedUser.username}
+                        </p>
                       </div>
                     </button>
                   );

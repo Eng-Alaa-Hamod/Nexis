@@ -76,7 +76,7 @@ const Feed = () => {
         onGetStoryViews={handleGetStoryViews}
       />
       <section
-        className="mx-auto w-full max-w-2xl space-y-5 px-4"
+        className="mx-auto w-full space-y-5 px-4"
         aria-label="Posts feed"
       >
         {isFeedLoading && feed.length === 0 && (
