@@ -1,8 +1,8 @@
 import jwt from "jsonwebtoken";
 import prisma from "../utils/prisma.js";
 import "dotenv/config";
-import AppError from "../utils/appError.js";
-import FAIL from "../utils/HttpStatusText.js";
+import { AppError } from "../utils/AppError.js";
+import { FAIL } from "../utils/HttpStatusText.js";
 
 export const socketVerifyTokenTakeUser = async (socket, next) => {
     const token = socket.handshake.auth?.token;
@@ -24,6 +24,7 @@ export const socketVerifyTokenTakeUser = async (socket, next) => {
         }
 
         socket.user = user;
+        socket.username = user.username;
         socket.userId = user.id;
         next();
     } catch {
