@@ -190,12 +190,12 @@ const createRoom = asyncWrapper(async (req, res, next) => {
 
     const uniqueIds = [...new Set(membersIds)];
 
-    if (!isGroup && uniqueIds.length < 2) {
-        return next(AppError("At least one member is required", 400, FAIL));
-    }
-
     if (!uniqueIds.includes(userId)) {
         uniqueIds.push(userId);
+    }
+
+    if (!isGroup && uniqueIds.length < 2) {
+        return next(AppError("At least one member is required", 400, FAIL));
     }
 
     if (!isGroup && uniqueIds.length === 2) {
@@ -232,7 +232,7 @@ const createRoom = asyncWrapper(async (req, res, next) => {
             chatRoomMembers: {
                 create: uniqueIds.map((id) => ({
                     userId: id,
-                    role: id === userId ? ADMIN : MEMBER,
+                    role: isGroup ? (id === userId ? ADMIN : MEMBER) : MEMBER,
                     status: id === userId || (!isGroup && uniqueIds.length === 2) || (isGroup && !isPrivate)
                         ? ACCEPTED
                         : PENDING,

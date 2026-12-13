@@ -3,6 +3,7 @@ import { AppError } from "../utils/AppError.js";
 import { FAIL, SUCCESS } from "../utils/HttpStatusText.js";
 import prisma from "../utils/prisma.js";
 import { messageSelect } from "../utils/chatSelect.js";
+import { ACCEPTED } from "../utils/chatStatus.js";
 
 const getMessages = asyncWrapper(async (req, res, next) => {
     const { roomId } = req.params;
@@ -106,8 +107,157 @@ const deleteMessage = asyncWrapper(async (req, res, next) => {
     });
 });
 
+const likedBy = asyncWrapper(async (req, res, next) => {
+    const { messageId } = req.params;
+    const page = Math.max(Number(req.query.page) || 1, 1);
+    const limit = Math.min(Math.max(Number(req.query.limit) || 20, 1), 100);
+    const userId = req.user.id;
+
+    const message = await prisma.message.findUnique({
+        where: { id: messageId },
+        select: {
+            id: true,
+            isDeleted: true,
+            chatRoomId: true,
+            senderId: true,
+            receiverId: true,
+        },
+    });
+
+    if (!message || message.isDeleted) {
+        return next(AppError("Message not found", 404, FAIL));
+    }
+
+    if (message.chatRoomId) {
+        const membership = await prisma.chatRoomMember.findUnique({
+            where: {
+                userId_roomId: {
+                    userId,
+                    roomId: message.chatRoomId,
+                },
+            },
+            select: { status: true },
+        });
+
+        if (!membership || membership.status !== ACCEPTED) {
+            return next(AppError("Chat room not found or access denied", 404, FAIL));
+        }
+
+    } else if (message.senderId !== userId && message.receiverId !== userId) {
+        return next(AppError("Message not found or access denied", 404, FAIL));
+    }
+
+    const [likes, total, currentUserLike] = await Promise.all([
+        prisma.likeMessage.findMany({
+            where: { messageId },
+            select: {
+                user: {
+                    select: {
+                        id: true,
+                        username: true,
+                        firstName: true,
+                        secondName: true,
+                        avatarUrl: true,
+                        isOnline: true,
+                        lastSeenAt: true,
+                    },
+                },
+            },
+            take: limit + 1,
+            skip: (page - 1) * limit,
+        }),
+
+        prisma.likeMessage.count({ where: { messageId } }),
+        
+        prisma.likeMessage.findUnique({
+            where: {
+                userId_messageId: {
+                    userId,
+                    messageId,
+                },
+            },
+            select: { userId: true },
+        }),
+    ]);
+
+    const hasMore = likes.length > limit;
+
+    res.status(200).json({
+        status: SUCCESS,
+        message: "Chat message likes fetched successfully",
+        data: {
+            likes: likes.slice(0, limit).map(({ user }) => ({ user })),
+            total,
+            page,
+            hasMore,
+            isLiked: Boolean(currentUserLike),
+        },
+    });
+});
+
+const readBy = asyncWrapper(async (req, res, next) => {
+    const { messageId } = req.params;
+    const userId = req.user.id;
+
+    const message = await prisma.message.findUnique({
+        where: { id: messageId },
+        select: {
+            id: true,
+            isDeleted: true,
+            chatRoomId: true,
+            senderId: true,
+            receiverId: true,
+            readBy: {
+                select: {
+                    id: true,
+                    username: true,
+                    firstName: true,
+                    secondName: true,
+                    avatarUrl: true,
+                    isOnline: true,
+                    lastSeenAt: true,
+                },
+            },
+        },
+    });
+
+    if (!message || message.isDeleted) {
+        return next(AppError("Message not found", 404, FAIL));
+    }
+
+    if (message.chatRoomId) {
+        const membership = await prisma.chatRoomMember.findUnique({
+            where: {
+                userId_roomId: {
+                    userId,
+                    roomId: message.chatRoomId,
+                },
+            },
+            select: { status: true },
+        });
+
+        if (!membership || membership.status !== ACCEPTED) {
+            return next(AppError("Chat room not found or access denied", 404, FAIL));
+        }
+    } else if (message.senderId !== userId && message.receiverId !== userId) {
+        return next(AppError("Message not found or access denied", 404, FAIL));
+    }
+
+    res.status(200).json({
+        status: SUCCESS,
+        message: "Chat message read users fetched successfully",
+        data: {
+            users: message.readBy,
+            total: message.readBy.length,
+            isReadByCurrentUser: message.readBy.some((user) => user.id === userId),
+        },
+    });
+});
+
 export {
     getMessages,
     updateMessage,
     deleteMessage,
+    likedBy,
+    readBy
 };

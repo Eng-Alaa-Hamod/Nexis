@@ -50,6 +50,9 @@ router.route("/messages/:messageId")
   .patch(authorizeChatMessageOwner, chatMessageController.updateMessage)
   .delete(authorizeChatMessageOwner, chatMessageController.deleteMessage);
 
+router.get("/messages/:messageId/liked-by", chatMessageController.likedBy);
+router.get("/messages/:messageId/read-by", chatMessageController.readBy);
+
 router.delete("/rooms/:roomId/leave", authorizeChatMember, chatMemberController.leaveRoom);
 
 export default router;

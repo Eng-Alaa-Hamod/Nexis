@@ -15,6 +15,7 @@ import blockReducer from "./block/blockSlice";
 import postReducer from "./post/postSlice";
 import commentReducer from "./comment/commentSlice";
 import storyReducer from "./storys/storySlice";
+import chatReducer from "./chat/chatSlice";
 
 const storage = {
     getItem: (key) => Promise.resolve(localStorage.getItem(key)),
@@ -29,7 +30,8 @@ const rootReducer = combineReducers(
         block: blockReducer,
         post:postReducer,
         comment: commentReducer,
-        story: storyReducer
+        story: storyReducer,
+        chat: chatReducer
     }
 )
 

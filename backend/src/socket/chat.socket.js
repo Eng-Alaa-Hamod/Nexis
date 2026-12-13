@@ -1,19 +1,21 @@
 import prisma from "../utils/prisma.js";
+import { ACCEPTED } from "../utils/chatStatus.js"
 
 const replyError = (callback, message) => {
-  callback?.({ ok: false, message });
-};
+  callback?.({ ok: false, message })
+}
 
-const getRoomForUser = (roomId, userId) =>
+const getRoomForUser = (roomId, userId) => {
   prisma.chatRoom.findFirst({
     where: {
       id: roomId,
       chatRoomMembers: {
-        some: { userId, status: "ACCEPTED" },
+        some: { userId, status: ACCEPTED },
       },
     },
     select: { id: true, isGroup: true },
   });
+}
 
 export const registerChatSocket = (io) => {
   io.on("connection", (socket) => {
@@ -22,56 +24,59 @@ export const registerChatSocket = (io) => {
     prisma.user.update({
       where: { id: userId },
       data: { isOnline: true, lastSeenAt: new Date() },
-    }).catch(console.error);
+    })
 
     prisma.chatRoom.findMany({
       where: {
         chatRoomMembers: {
-          some: { userId, status: "ACCEPTED" },
+          some: { userId, status: ACCEPTED },
         },
       },
-      select: { id: true },
+      select: { id: true }
     }).then((rooms) => {
-      for (const room of rooms) socket.join(room.id);
-    }).catch(console.error);
+      for (const room of rooms) {
+        socket.join(room.id);
+      }
+    })
 
-    socket.broadcast.emit("presence_online", { userId, isOnline: true });
-
-    socket.on("join_room", async ({ roomId } = {}, callback) => {
-      if (!roomId) return replyError(callback, "Room ID is required");
+    socket.on("join_room", async ({ roomId }, callback) => {
+      if (!roomId) {
+        return replyError(callback, "Room ID is required");
+      }
 
       const room = await getRoomForUser(roomId, userId);
-      if (!room) return replyError(callback, "Chat room not found");
+
+      if (!room) {
+        return replyError(callback, "Chat room not found");
+
+      }
 
       await socket.join(room.id);
       callback?.({ ok: true, roomId: room.id });
     });
 
-    socket.on("leave_room", async ({ roomId } = {}, callback) => {
-      if (!roomId) return replyError(callback, "Room ID is required");
+    socket.on("leave_room", async ({ roomId }, callback) => {
+      if (!roomId) {
+        return replyError(callback, "Room ID is required");
+      }
+
       await socket.leave(roomId);
       callback?.({ ok: true, roomId });
     });
 
-    socket.on("send_message", async (payload = {}, callback) => {
-      const {
-        roomId,
-        receiverId,
-        content,
-        imageUrls = [],
-        videoUrls = [],
-        isEphemeral = false,
-        expiresAt,
-        replyToId,
-      } = payload;
+    socket.on("send_message", async (payload, callback) => {
+      const { roomId, receiverId, content, imageUrls = [], videoUrls = [], isEphemeral = false, expiresAt, replyToId, } = payload;
 
-      if (!roomId) return replyError(callback, "Room ID is required");
+      if (!roomId) {
+        return replyError(callback, "Room ID is required");
+      }
+
       if (!content?.trim() && imageUrls.length === 0 && videoUrls.length === 0) {
         return replyError(callback, "Message content or media is required");
       }
 
       try {
-        const room = await getRoomForUser(roomId, userId);
+        const room = getRoomForUser(roomId, userId);
         if (!room) return replyError(callback, "Chat room not found");
 
         const message = await prisma.message.create({
@@ -96,26 +101,31 @@ export const registerChatSocket = (io) => {
         io.to(room.id).emit("message_sent", message);
         callback?.({ ok: true, message });
       } catch (error) {
-        console.error(error);
         replyError(callback, "Could not send message");
+      }
+
+    });
+
+    socket.on("typing_start", async ({ roomId }) => {
+      if (!roomId) return;
+      const room = getRoomForUser(roomId, userId);
+      if (room) {
+        socket.to(room.id).emit("typing_start", { roomId: room.id, userId });
       }
     });
 
-    socket.on("typing_start", async ({ roomId } = {}) => {
+    socket.on("typing_stop", async ({ roomId }) => {
       if (!roomId) return;
-      const room = await getRoomForUser(roomId, userId);
-      if (room) socket.to(room.id).emit("typing_start", { roomId: room.id, userId });
+      const room = getRoomForUser(roomId, userId);
+      if (room) {
+        socket.to(room.id).emit("typing_stop", { roomId: room.id, userId });
+      }
     });
 
-    socket.on("typing_stop", async ({ roomId } = {}) => {
-      if (!roomId) return;
-      const room = await getRoomForUser(roomId, userId);
-      if (room) socket.to(room.id).emit("typing_stop", { roomId: room.id, userId });
-    });
-
-    socket.on("message_delivered", async ({ messageId } = {}, callback) => {
-      if (!messageId) return replyError(callback, "Message ID is required");
-
+    socket.on("message_delivered", async ({ messageId }, callback) => {
+      if (!messageId) {
+        if (!messageId) return replyError(callback, "Message ID is required");
+      }
       try {
         const message = await prisma.message.findUnique({
           where: { id: messageId },
@@ -134,16 +144,18 @@ export const registerChatSocket = (io) => {
           },
         });
 
-        io.to(room.id).emit("message_delivered", { messageId: message.id, userId });
+        io.to(room.id).emit("message_delivered", { messageId: message.id, roomId: room.id, userId });
         callback?.({ ok: true });
       } catch (error) {
-        console.error(error);
         replyError(callback, "Could not update delivery");
       }
+
     });
 
     socket.on("message_read", async ({ messageId } = {}, callback) => {
-      if (!messageId) return replyError(callback, "Message ID is required");
+      if (!messageId) {
+        return replyError(callback, "Message ID is required");
+      }
 
       try {
         const message = await prisma.message.findUnique({
@@ -163,10 +175,8 @@ export const registerChatSocket = (io) => {
           },
         });
 
-        io.to(room.id).emit("message_read", { messageId: message.id, userId });
         callback?.({ ok: true });
       } catch (error) {
-        console.error(error);
         replyError(callback, "Could not update read status");
       }
     });
@@ -179,10 +189,14 @@ export const registerChatSocket = (io) => {
           where: { id: messageId },
           select: { id: true, chatRoomId: true },
         });
-        if (!message?.chatRoomId) return replyError(callback, "Message not found");
+        if (!message?.chatRoomId) {
+          return replyError(callback, "Message not found");
+        }
 
         const room = await getRoomForUser(message.chatRoomId, userId);
-        if (!room) return replyError(callback, "Chat room not found");
+        if (!room) {
+          return replyError(callback, "Chat room not found");
+        }
 
         const existingLike = await prisma.likeMessage.findUnique({
           where: { userId_messageId: { userId, messageId: message.id } },
@@ -201,12 +215,12 @@ export const registerChatSocket = (io) => {
 
         io.to(room.id).emit("message_liked", {
           messageId: message.id,
+          roomId: room.id,
           userId,
           liked: shouldLike,
         });
         callback?.({ ok: true, liked: shouldLike });
       } catch (error) {
-        console.error(error);
         replyError(callback, "Could not update message like");
       }
     });
@@ -230,7 +244,9 @@ export const registerChatSocket = (io) => {
         }
 
         const room = await getRoomForUser(message.chatRoomId, userId);
-        if (!room) return replyError(callback, "Chat room not found");
+        if (!room) {
+          return replyError(callback, "Chat room not found");
+        }
 
         if (message.expiresAt && message.expiresAt <= new Date()) {
           await prisma.message.update({
@@ -242,7 +258,7 @@ export const registerChatSocket = (io) => {
               videoUrls: [],
             },
           });
-          io.to(room.id).emit("ephemeral_expired", { messageId: message.id });
+          io.to(room.id).emit("ephemeral_expired", { messageId: message.id, roomId: room.id });
           callback?.({ ok: false, expired: true });
           return;
         }
@@ -258,7 +274,6 @@ export const registerChatSocket = (io) => {
         io.to(room.id).emit("ephemeral_opened", { messageId: message.id, userId });
         callback?.({ ok: true });
       } catch (error) {
-        console.error(error);
         replyError(callback, "Could not open ephemeral message");
       }
     });
@@ -268,8 +283,7 @@ export const registerChatSocket = (io) => {
         where: { id: userId },
         data: { isOnline: false, lastSeenAt: new Date() },
       }).catch(console.error);
-
-      socket.broadcast.emit("presence_offline", { userId, isOnline: false });
     });
-  });
-};
+
+  })
+}

@@ -2,6 +2,7 @@ import { useEffect } from "react";
 import { useSelector } from "react-redux";
 
 import { connectSocket, disconnectSocket } from "@/utils/socket";
+import { useChatSocket } from "@/hooks/useChatSocket";
 
 export const useSocket = () => {
   const token = useSelector((state) => state.user.token);
@@ -12,10 +13,12 @@ export const useSocket = () => {
       return;
     }
 
-    const socket = connectSocket(token);
+    connectSocket(token);
 
     return () => {
-      if (socket) disconnectSocket();
+      disconnectSocket();
     };
   }, [token]);
+
+  useChatSocket();
 };
