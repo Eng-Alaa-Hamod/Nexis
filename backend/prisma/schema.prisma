@@ -57,6 +57,7 @@ model User {
   likedMessages             LikeMessage[]
   typingStates              ChatTypingState[]
   viewedEphemeralMessages   Message[]         @relation("EphemeralMessageViewers")
+  chatRoomMembers           ChatRoomMember[]
 
   @@index([username])
   @@index([email])
@@ -253,14 +254,16 @@ model ChatRoom {
   id           String            @id @default(uuid())
   admins       User[]            @relation("ChatRoomAdmins")
   name         String?
+  avatarUrl    String?
   members      User[]            @relation("ChatRoomMembers")
   messages     Message[]
   typingStates ChatTypingState[]
   isPrivate    Boolean           @default(false)
   isGroup      Boolean           @default(false)
 
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  createdAt       DateTime         @default(now())
+  updatedAt       DateTime         @updatedAt
+  chatRoomMembers ChatRoomMember[]
 
   @@index([name])
 }
@@ -285,4 +288,43 @@ model LikeMessage {
   @@id([userId, messageId])
   @@unique([userId, messageId])
   @@index([messageId, userId])
+}
+
+enum MemberRole {
+  MEMBER
+  ADMIN
+}
+
+enum MemberStatus {
+  PENDING
+  ACCEPTED
+  REJECTED
+}
+
+enum ChatMemberRole {
+  MEMBER
+  ADMIN
+}
+
+enum ChatMemberStatus {
+  PENDING
+  ACCEPTED
+  REJECTED
+  REMOVED
+}
+
+model ChatRoomMember {
+  userId    String
+  roomId    String
+  role      ChatMemberRole   @default(MEMBER)
+  status    ChatMemberStatus @default(PENDING)
+  joinedAt  DateTime?
+  createdAt DateTime         @default(now())
+
+  user User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  room ChatRoom @relation(fields: [roomId], references: [id], onDelete: Cascade)
+
+  @@id([userId, roomId])
+  @@index([roomId, status])
+  @@index([userId, status])
 }

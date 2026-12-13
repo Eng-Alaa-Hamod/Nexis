@@ -3,8 +3,10 @@ import http from "http";
 import { Server } from "socket.io";
 import app from "./app.js";
 import allowedOrigins from "./utils/allowedOrigins.js";
-const server = http.createServer(app);
 import { socketVerifyTokenTakeUser } from "./middleware/socketVerifyTokenTakeUser.js";
+import { registerChatSocket } from "./socket/chat.socket.js";
+
+const server = http.createServer(app);
 
 const io = new Server(server, {
   cors: {
@@ -13,14 +15,7 @@ const io = new Server(server, {
 });
 
 io.use(socketVerifyTokenTakeUser);
-
-io.on("connection", (socket) => {
-  console.log(`Socket connected: ${socket.id}`);
-
-  socket.on("disconnect", () => {
-    console.log(`Socket disconnected: ${socket.id}`);
-  });
-});
+registerChatSocket(io);
 
 
 export { io };
