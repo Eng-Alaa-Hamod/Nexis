@@ -6,7 +6,6 @@ import {
   Settings,
   UserRound,
   UserRoundPlus,
-  Users,
 } from "lucide-react";
 import { useState } from "react";
 import { useSelector } from "react-redux";
@@ -31,30 +30,18 @@ export const BottomNavbar = () => {
       : []),
     { icon: Compass, label: "Discover", to: "/users/discover" },
     { icon: Search, label: "Search", to: "/posts/search" },
-  ]
+  ];
 
   const navigationItems = [
     { icon: House, label: "Feed", to: "/feed", end: true },
     { icon: Compass, label: "Discover people", to: "/users/discover" },
     { icon: Search, label: "Search posts", to: "/posts/search" },
     ...(user?.id
-      ? [
-        { icon: UserRound, label: "My profile", to: `/users/${user.id}` },
-        {
-          icon: Users,
-          label: "My followers",
-          to: `/users/${user.id}/followers`,
-        },
-        {
-          icon: Users,
-          label: "My following",
-          to: `/users/${user.id}/following`,
-        },
-      ]
+      ? [{ icon: UserRound, label: "My profile", to: `/users/${user.id}` }]
       : []),
     { icon: UserRoundPlus, label: "Follow requests", to: "/follow/requests" },
     { icon: Settings, label: "Account settings", to: "/settings/account" },
-  ]
+  ];
 
   return (
     <div className="min-h-svh bg-slate-50">
@@ -73,9 +60,10 @@ export const BottomNavbar = () => {
               end={end}
               aria-label={label}
               className={({ isActive }) =>
-                `flex min-w-0 flex-1 flex-col items-center justify-center gap-1 text-xs transition-colors ${isActive
-                  ? "font-semibold text-indigo-700"
-                  : "text-slate-500 hover:text-indigo-600"
+                `flex min-w-0 flex-1 flex-col items-center justify-center gap-1 text-xs transition-colors ${
+                  isActive
+                    ? "font-semibold text-indigo-700"
+                    : "text-slate-500 hover:text-indigo-600"
                 }`
               }
             >
@@ -84,7 +72,12 @@ export const BottomNavbar = () => {
             </NavLink>
           ))}
 
-          <Drawer showSwipeHandle open={isDrawerOpen} onOpenChange={setIsDrawerOpen} swipeDirection="down">
+          <Drawer
+            showSwipeHandle
+            open={isDrawerOpen}
+            onOpenChange={setIsDrawerOpen}
+            swipeDirection="down"
+          >
             <DrawerTrigger
               aria-label="All pages"
               className="flex min-w-0 flex-1 flex-col items-center justify-center gap-1 text-xs text-slate-500 transition-colors hover:text-indigo-600"
@@ -107,9 +100,10 @@ export const BottomNavbar = () => {
                         end={end}
                         onClick={() => setIsDrawerOpen(false)}
                         className={({ isActive }) =>
-                          `flex min-h-11 items-center gap-3 rounded-xl px-3 text-sm transition-colors ${isActive
-                            ? "bg-indigo-50 font-semibold text-indigo-800"
-                            : "text-slate-600 hover:bg-indigo-50 hover:text-indigo-700"
+                          `flex min-h-11 items-center gap-3 rounded-xl px-3 text-sm transition-colors ${
+                            isActive
+                              ? "bg-indigo-50 font-semibold text-indigo-800"
+                              : "text-slate-600 hover:bg-indigo-50 hover:text-indigo-700"
                           }`
                         }
                       >
