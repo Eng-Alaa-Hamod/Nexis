@@ -175,6 +175,7 @@ export const registerChatSocket = (io) => {
           },
         });
 
+        io.to(room.id).emit("message_read", { messageId: message.id, roomId: room.id, userId });
         callback?.({ ok: true });
       } catch (error) {
         replyError(callback, "Could not update read status");

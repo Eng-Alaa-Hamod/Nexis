@@ -5,6 +5,31 @@ import prisma from "../utils/prisma.js";
 import { messageSelect } from "../utils/chatSelect.js";
 import { ACCEPTED } from "../utils/chatStatus.js";
 
+const uploadChatMedia = asyncWrapper(async (req, res) => {
+    const files = req.files && !Array.isArray(req.files)
+        ? [...(req.files.image || []), ...(req.files.video || [])]
+        : (req.files || []);
+    const imageUrls = files
+        .filter((file) => file.mimetype?.startsWith("image/"))
+        .map((file) => file.path);
+    const videoUrls = files
+        .filter((file) => file.mimetype?.startsWith("video/"))
+        .map((file) => file.path);
+
+    if (imageUrls.length === 0 && videoUrls.length === 0) {
+        return res.status(400).json({
+            status: FAIL,
+            message: "At least one image or video is required",
+        });
+    }
+
+    res.status(200).json({
+        status: SUCCESS,
+        message: "Chat media uploaded successfully",
+        data: { imageUrls, videoUrls },
+    });
+});
+
 const getMessages = asyncWrapper(async (req, res, next) => {
     const { roomId } = req.params;
     const limit = Math.min(Math.max(Number(req.query.limit) || 50, 1), 100);
@@ -28,7 +53,43 @@ const getMessages = asyncWrapper(async (req, res, next) => {
 
 const updateMessage = asyncWrapper(async (req, res, next) => {
     const { messageId } = req.params;
-    const { content, imageUrls, videoUrls } = req.body;
+    let { content, imageUrls, videoUrls } = req.body;
+    const uploadedFiles = req.files && !Array.isArray(req.files)
+        ? [...(req.files.image || []), ...(req.files.video || [])]
+        : (req.files || []);
+    const uploadedImageUrls = uploadedFiles
+        .filter((file) => file.mimetype?.startsWith("image/"))
+        .map((file) => file.path);
+    const uploadedVideoUrls = uploadedFiles
+        .filter((file) => file.mimetype?.startsWith("video/"))
+        .map((file) => file.path);
+
+    if (uploadedImageUrls.length > 0) {
+        if (typeof imageUrls === "string") {
+            try {
+                imageUrls = JSON.parse(imageUrls);
+            } catch {
+                imageUrls = [imageUrls];
+            }
+        }
+        imageUrls = [
+            ...(Array.isArray(imageUrls) ? imageUrls : req.chatMessage.imageUrls),
+            ...uploadedImageUrls,
+        ];
+    }
+    if (uploadedVideoUrls.length > 0) {
+        if (typeof videoUrls === "string") {
+            try {
+                videoUrls = JSON.parse(videoUrls);
+            } catch {
+                videoUrls = [videoUrls];
+            }
+        }
+        videoUrls = [
+            ...(Array.isArray(videoUrls) ? videoUrls : req.chatMessage.videoUrls),
+            ...uploadedVideoUrls,
+        ];
+    }
 
     if (
         content === undefined &&
@@ -256,6 +317,7 @@ const readBy = asyncWrapper(async (req, res, next) => {
 
 export {
     getMessages,
+    uploadChatMedia,
     updateMessage,
     deleteMessage,
     likedBy,

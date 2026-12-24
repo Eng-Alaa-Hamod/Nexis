@@ -10,7 +10,7 @@ import {
   authorizeChatMessageOwner,
 } from "../middleware/authorizeChatRoom.js";
 import { verifyToken } from "../middleware/verifyToken.js";
-
+import { uploadChatImage, uploadChatVideo } from "../middleware/multer.js";
 const router = express.Router();
 
 router.use(verifyToken);
@@ -19,6 +19,13 @@ router.get("/online-friends", chatRoomController.getOnlineFriends);
 router.get("/rooms/:roomId/invitation", chatMemberController.fetchInvitation);
 router.get("/rooms/public", chatRoomController.getPublicRooms);
 router.post("/rooms/:roomId/join", chatRoomController.joinPublicRoom);
+router.post(
+  "/rooms/:roomId/media",
+  authorizeChatMember,
+  uploadChatImage.array("image", 10),
+  uploadChatVideo.array("video", 10),
+  chatMessageController.uploadChatMedia
+);
 
 router.route("/rooms")
   .get(chatRoomController.getRooms)
@@ -47,7 +54,12 @@ router.route("/rooms/:roomId/messages")
   .get(authorizeChatMember, chatMessageController.getMessages);
 
 router.route("/messages/:messageId")
-  .patch(authorizeChatMessageOwner, chatMessageController.updateMessage)
+  .patch(
+    authorizeChatMessageOwner,
+    uploadChatImage.array("image", 10),
+    uploadChatVideo.array("video", 10),
+    chatMessageController.updateMessage
+  )
   .delete(authorizeChatMessageOwner, chatMessageController.deleteMessage);
 
 router.get("/messages/:messageId/liked-by", chatMessageController.likedBy);

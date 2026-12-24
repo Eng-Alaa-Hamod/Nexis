@@ -51,3 +51,5 @@ export const uploadStoryImage = createUpload("social-media/stories/images", "ima
 export const uploadStoryVideo = createUpload("social-media/stories/videos", "video");
 export const uploadCommentImage = createUpload("social-media/comments/images", "image");
 export const uploadCommentVideo = createUpload("social-media/comments/videos", "video");
+export const uploadChatImage = createUpload("social-media/chat/images", "image");
+export const uploadChatVideo = createUpload("social-media/chat/videos", "video");
