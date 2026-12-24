@@ -407,11 +407,22 @@ const updatePost = asyncWrapper(async (req, res, next) => {
         include: {
             author: {
                 select: selectAuthor
+            },
+            _count: {
+                select: { likes: true, comments: true }
+            },
+            likes: {
+                where: { userId: req.user.id },
+                select: { id: true }
             }
         }
     });
 
-    res.status(200).json({ status: SUCCESS, data: { post: updatedPost } });
+    const { likes, ...postData } = updatedPost;
+    res.status(200).json({
+        status: SUCCESS,
+        data: { post: { ...postData, isLiked: likes.length > 0 } }
+    });
 })
 
 const deletePost = asyncWrapper(async (req, res, next) => {

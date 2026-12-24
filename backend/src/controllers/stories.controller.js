@@ -149,6 +149,13 @@ const getStories = asyncWrapper(async (req, res, next) => {
             createdAt: true,
             author: {
                 select: selectAuthor
+            },
+            _count: {
+                select: { likes: true }
+            },
+            likes: {
+                where: { userId },
+                select: { id: true }
             }
         },
         orderBy: { createdAt: "desc" },
@@ -159,7 +166,13 @@ const getStories = asyncWrapper(async (req, res, next) => {
     const hasMore = stories.length > limit;
     res.status(200).json({
         status: SUCCESS,
-        data: { stories: stories.slice(0, limit), page, hasMore }
+        data: {
+            stories: stories
+                .slice(0, limit)
+                .map(({ likes, ...story }) => ({ ...story, isLiked: likes.length > 0 })),
+            page,
+            hasMore
+        }
     });
 });
 
@@ -181,12 +194,24 @@ const getMyStories = asyncWrapper(async (req, res, next) => {
             createdAt: true,
             author: {
                 select: selectAuthor
+            },
+            _count: {
+                select: { likes: true }
+            },
+            likes: {
+                where: { userId: req.user.id },
+                select: { id: true }
             }
         },
         orderBy: { createdAt: "desc" }
     });
 
-    res.status(200).json({ status: SUCCESS, data: { stories } });
+    res.status(200).json({
+        status: SUCCESS,
+        data: {
+            stories: stories.map(({ likes, ...story }) => ({ ...story, isLiked: likes.length > 0 }))
+        }
+    });
 });
 
 const getStoryById = asyncWrapper(async (req, res, next) => {

@@ -2,6 +2,7 @@ import { getAuthConfig } from "@/utils/getAuthConfig";
 import { getErrorMessage } from "@/utils/getErrorMessage";
 import { createAsyncThunk, createSlice } from "@reduxjs/toolkit";
 import axios from "axios";
+import { blockUser } from "../block/blockSlice";
 
 const API_URL = import.meta.env.VITE_BACK_END_URL ?? "http://localhost:5000/api";
 
@@ -374,6 +375,11 @@ const postSlice = createSlice({
                     isLoading: false,
                     error: action.payload
                 };
+            })
+            .addCase(blockUser.fulfilled, (state, action) => {
+                state.feed = state.feed.filter(
+                    (post) => post.author?.id ?? post.authorId !== action.payload
+                );
             });
     }
 });

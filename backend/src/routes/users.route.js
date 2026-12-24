@@ -1,8 +1,10 @@
 import express from 'express';
+import { rateLimit } from 'express-rate-limit';
 import { uploadAvatar, uploadUserCover } from '../middleware/multer.js';
 import * as usersController from '../controllers/users.controller.js';
 import { verifyToken } from '../middleware/verifyToken.js';
 import { validate } from '../middleware/validate.js';
+import { FAIL } from '../utils/HttpStatusText.js';
 import {
     getUserDataSchema,
     loginSchema,
@@ -16,17 +18,28 @@ import {
 
 const router = express.Router();
 
+const authLimiter = rateLimit({
+    windowMs: 15 * 60 * 1000,
+    limit: 10,
+    standardHeaders: true,
+    legacyHeaders: false,
+    message: {
+        status: FAIL,
+        message: "Too many attempts, please try again later"
+    }
+});
+
 router.route('/register')
-    .post(uploadAvatar.single('avatar'), validate(registerSchema), usersController.register)
+    .post(authLimiter, uploadAvatar.single('avatar'), validate(registerSchema), usersController.register)
 
 router.route('/verify-account')
     .post(validate(verifyAccountSchema), usersController.verifyAccount)
 
 router.route('/resend-verification')
-    .post(validate(resendVerificationSchema), usersController.resendVerification)
+    .post(authLimiter, validate(resendVerificationSchema), usersController.resendVerification)
 
 router.route('/login')
-    .post(validate(loginSchema), usersController.login)
+    .post(authLimiter, validate(loginSchema), usersController.login)
 
 router.route('/get-user-data/:id')
     .get(verifyToken, validate(getUserDataSchema), usersController.getUserData)

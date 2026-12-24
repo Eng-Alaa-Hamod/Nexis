@@ -132,13 +132,14 @@ const Profile = () => {
     dispatch(checkFollowStatus({ userId }));
   }, [dispatch, userId]);
 
-  const toggleFollow = () => {
+  const toggleFollow = async () => {
     if (isActionLoading || isBlocking) return;
     if (followStatus === "FOLLOWING" || followStatus === "REQUESTED") {
-      dispatch(unfollowUser({ userId }));
+      await dispatch(unfollowUser({ userId })).unwrap();
     } else {
-      dispatch(followUser({ userId }));
+      await dispatch(followUser({ userId })).unwrap();
     }
+    dispatch(getUserById(userId));
   };
 
   const handleBlock = async () => {

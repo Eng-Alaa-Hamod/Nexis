@@ -43,11 +43,15 @@ const Login = () => {
         navigate('/feed', { replace: true })
       })
       .catch((loginError) => {
-        setSubmitError(
-          loginError
-            ? loginError
-            : loginError?.message || 'Login failed'
-        )
+        const message = loginError
+          ? loginError
+          : loginError?.message || 'Login failed'
+        if (typeof message === 'string' && message.toLowerCase().includes('not verified')) {
+          localStorage.setItem('pendingVerifyEmail', data.email)
+          navigate('/verify-account', { state: { email: data.email } })
+          return
+        }
+        setSubmitError(message)
       })
   }
 

@@ -12,7 +12,7 @@ export const getPostComments = createAsyncThunk(
             const token = getState().user.token;
             const params = new URLSearchParams({ page: String(page) });
             const res = await axios.get(
-                `${API_URL}/posts/${postId}/comments?${params}`,
+                `${API_URL}/api/posts/${postId}/comments?${params}`,
                 getAuthConfig(token)
             );
             return { postId, ...res.data.data };

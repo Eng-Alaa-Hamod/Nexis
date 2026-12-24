@@ -1,6 +1,6 @@
 
 import { useEffect, useState } from 'react'
-import { Link, useLocation, useNavigate } from 'react-router-dom'
+import { useLocation, useNavigate } from 'react-router-dom'
 import { useDispatch, useSelector } from 'react-redux'
 import AuthLayout from '../../components/layout/AuthLayout.jsx'
 import { Button } from '../../components/ui/button.tsx'
@@ -9,6 +9,7 @@ import {
   InputOTPGroup,
   InputOTPSlot,
 } from '../../components/ui/input-otp.tsx'
+import { Input } from '../../components/ui/input.tsx'
 import { Label } from '../../components/ui/label.tsx'
 import Spinner from '../../components/spinner/spinner.jsx'
 import { REGEXP_ONLY_DIGITS } from 'input-otp'
@@ -24,7 +25,9 @@ const VerifyAccount = () => {
   const dispatch = useDispatch()
   const location = useLocation()
   const navigate = useNavigate()
-  const email = location.state?.email
+  const [email, setEmail] = useState(
+    location.state?.email || localStorage.getItem('pendingVerifyEmail') || ''
+  )
   const { isLoading, error } = useSelector((state) => state.user)
   const [code, setCode] = useState('')
 
@@ -32,21 +35,29 @@ const VerifyAccount = () => {
     dispatch(clearUserError())
   }, [dispatch])
 
+  useEffect(() => {
+    const trimmed = email.trim()
+    if (trimmed) localStorage.setItem('pendingVerifyEmail', trimmed)
+  }, [email])
+
   const handleVerify = async (event) => {
     event.preventDefault()
-    if (isLoading || !email || code.length !== 6) return
+    const trimmedEmail = email.trim()
+    if (isLoading || !trimmedEmail || code.length !== 6) return
 
-    const result = await dispatch(verifyAccount({ email, code }))
+    const result = await dispatch(verifyAccount({ email: trimmedEmail, code }))
     if (verifyAccount.fulfilled.match(result)) {
+      localStorage.removeItem('pendingVerifyEmail')
       toast.success('Account verified successfully.')
       navigate('/feed', { replace: true })
     }
   }
 
   const handleResend = async () => {
-    if (isLoading || !email) return
+    const trimmedEmail = email.trim()
+    if (isLoading || !trimmedEmail) return
 
-    const result = await dispatch(resendVerification(email))
+    const result = await dispatch(resendVerification(trimmedEmail))
     if (resendVerification.fulfilled.match(result)) {
       toast.success(result.payload || 'A new verification code was sent.')
     }
@@ -90,9 +101,18 @@ const VerifyAccount = () => {
           </InputOTP>
         </div>
         {!email && (
-          <p className="text-sm text-red-600">
-            Verification email is missing. Please <Link to="/signup" className="font-semibold underline">sign up again</Link>.
-          </p>
+          <div className="space-y-2">
+            <Label htmlFor="verifyEmail" className="text-slate-800">Email</Label>
+            <Input
+              id="verifyEmail"
+              type="email"
+              autoComplete="email"
+              placeholder="you@example.com"
+              className="h-11 rounded-xl border-white/60 bg-white/70 text-slate-900 placeholder:text-slate-500 focus-visible:border-indigo-500 focus-visible:ring-indigo-500/30"
+              value={email}
+              onChange={(event) => setEmail(event.target.value)}
+            />
+          </div>
         )}
         {error && <InlineAlert message={error} />}
         <Button
