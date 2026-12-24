@@ -3,9 +3,9 @@ import { getErrorMessage } from "@/utils/getErrorMessage";
 import { createAsyncThunk, createSlice } from "@reduxjs/toolkit";
 import axios from "axios";
 
-const API_URL = (import.meta.env.VITE_BACK_END_URL || "http://localhost:5000")
-    .replace(/\/$/, "")
-    .replace(/\/api$/, "");
+const API_URL =
+    import.meta.env.VITE_BACK_END_URL ||
+    "http://localhost:5000";
 const chatUrl = (path) => `${API_URL}/api/chat${path}`;
 
 export const getOnlineFriends = createAsyncThunk(

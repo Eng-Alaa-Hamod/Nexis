@@ -1,5 +1,5 @@
 import express from 'express';
-import { rateLimit } from 'express-rate-limit';
+import { createRateLimiter } from '../middleware/rateLimiter.js';
 import { uploadAvatar, uploadUserCover } from '../middleware/multer.js';
 import * as usersController from '../controllers/users.controller.js';
 import { verifyToken } from '../middleware/verifyToken.js';
@@ -18,11 +18,9 @@ import {
 
 const router = express.Router();
 
-const authLimiter = rateLimit({
+const authLimiter = createRateLimiter({
     windowMs: 15 * 60 * 1000,
     limit: 10,
-    standardHeaders: true,
-    legacyHeaders: false,
     message: {
         status: FAIL,
         message: "Too many attempts, please try again later"

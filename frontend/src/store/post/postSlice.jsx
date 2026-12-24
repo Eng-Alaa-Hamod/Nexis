@@ -4,7 +4,9 @@ import { createAsyncThunk, createSlice } from "@reduxjs/toolkit";
 import axios from "axios";
 import { blockUser } from "../block/blockSlice";
 
-const API_URL = import.meta.env.VITE_BACK_END_URL ?? "http://localhost:5000/api";
+const API_URL =
+  import.meta.env.VITE_BACK_END_URL ||
+  "http://localhost:5000";
 
 const appendOptional = (formData, key, value) => {
     if (value !== undefined && value !== null) formData.append(key, value);
@@ -377,9 +379,13 @@ const postSlice = createSlice({
                 };
             })
             .addCase(blockUser.fulfilled, (state, action) => {
-                state.feed = state.feed.filter(
-                    (post) => post.author?.id ?? post.authorId !== action.payload
-                );
+                const isNotBlockedAuthor = (post) =>
+                    String(post.author?.id ?? post.authorId) !== String(action.payload);
+                state.feed = state.feed.filter(isNotBlockedAuthor);
+                state.userPosts = state.userPosts.filter(isNotBlockedAuthor);
+                if (state.selectedPost && !isNotBlockedAuthor(state.selectedPost)) {
+                    state.selectedPost = null;
+                }
             });
     }
 });

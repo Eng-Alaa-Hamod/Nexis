@@ -8,6 +8,7 @@ import {
   PERSIST,
   PURGE,
   REGISTER,
+  createTransform,
 } from "redux-persist";
 import userReducer, { logout } from "./user/userSlice";
 import followReducer from "./follow/followSlice";
@@ -43,10 +44,14 @@ const rootReducer = (state, action) => {
   return appReducer(state, action);
 };
 
+// avoid infinity loading that may saved with user info in local storage
+const userTransform = createTransform((state) => state, (state) => (state ? { ...state, isLoading: false } : state));
+
 const persistConfig = {
   key: "root",
   storage,
   whitelist: ["user"],
+  transforms: [userTransform],
 };
 
 const persistedReducer = persistReducer(persistConfig, rootReducer);

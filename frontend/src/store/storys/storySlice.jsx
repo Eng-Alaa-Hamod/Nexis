@@ -3,7 +3,9 @@ import { getErrorMessage } from "@/utils/getErrorMessage";
 import { createAsyncThunk, createSlice } from "@reduxjs/toolkit";
 import axios from "axios";
 
-const API_URL = import.meta.env.VITE_BACK_END_URL ?? "http://localhost:5000/api";
+const API_URL =
+  import.meta.env.VITE_BACK_END_URL ||
+  "http://localhost:5000";
 
 const appendOptional = (formData, key, value) => {
     if (value !== undefined && value !== null) formData.append(key, value);

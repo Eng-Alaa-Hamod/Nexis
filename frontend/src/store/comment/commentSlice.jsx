@@ -3,7 +3,9 @@ import { getErrorMessage } from "@/utils/getErrorMessage";
 import { createAsyncThunk, createSlice } from "@reduxjs/toolkit";
 import axios from "axios";
 
-const API_URL = import.meta.env.VITE_BACK_END_URL ?? "http://localhost:5000/api";
+const API_URL =
+  import.meta.env.VITE_BACK_END_URL ||
+  "http://localhost:5000";
 
 export const getPostComments = createAsyncThunk(
     "comment/getPostComments",

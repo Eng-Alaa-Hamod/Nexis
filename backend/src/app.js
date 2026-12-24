@@ -12,6 +12,7 @@ import chatRouter from "./routes/chat.route.js";
 import { FAIL } from "./utils/HttpStatusText.js";
 import { globalErrorHandler } from "./middleware/globalErrorHandler.js";
 import allowedOrigins from "./utils/allowedOrigins.js";
+import { globalApiLimiter } from "./middleware/rateLimiter.js";
 
 const app = express();
 app.use(helmet());
@@ -20,7 +21,12 @@ app.use(cors({
     origin: allowedOrigins
 }));
 
+app.use("/api", globalApiLimiter);
 app.use(express.json());
+
+app.get("/health", (req, res) => {
+    res.status(200).json({ ok: true });
+});
 
 app.use("/api/users", usersRouter);
 app.use("/api/posts", postsRouter);
