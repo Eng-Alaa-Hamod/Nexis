@@ -5,7 +5,7 @@ const onlineSockets = new Map();
 const presenceUpdates = new Map();
 
 const updatePresence = (userId, isOnline) => {
-    const previous = presenceUpdates.get(userId)
+    const previous = presenceUpdates.get(userId) ?? Promise.resolve();
     const next = previous
         .catch(() => { })
         .then(() =>
@@ -103,33 +103,52 @@ export const registerChatSocket = (io) => {
                     socket.data.acceptedRooms.set(room.id, room);
                 }
 
-                const [message] = await Promise.all([
-                    prisma.message.create({
-                        data: {
-                            senderId: userId,
-                            receiverId: room.isGroup ? null : (receiverId || null),
-                            chatRoomId: room.id,
-                            content: content?.trim() || null,
-                            imageUrls,
-                            videoUrls,
-                            isEphemeral,
-                            expiresAt: isEphemeral && expiresAt ? new Date(expiresAt) : null,
-                            replyToId: replyToId || null,
+                let validReplyToId = null;
+                if (replyToId) {
+                    const replyTarget = await prisma.message.findFirst({
+                        where: { id: replyToId, chatRoomId: room.id },
+                        select: { id: true },
+                    });
+                    validReplyToId = replyTarget?.id || null;
+                }
+
+                const message = await prisma.message.create({
+                    data: {
+                        senderId: userId,
+                        receiverId: room.isGroup ? null : (receiverId || null),
+                        chatRoomId: room.id,
+                        content: content?.trim() || null,
+                        imageUrls,
+                        videoUrls,
+                        isEphemeral,
+                        expiresAt: isEphemeral && expiresAt ? new Date(expiresAt) : null,
+                        replyToId: validReplyToId,
+                    },
+                    include: {
+                        sender: {
+                            select: { id: true, username: true, avatarUrl: true },
                         },
-                        include: {
-                            sender: {
-                                select: { id: true, username: true, avatarUrl: true },
+                        replyTo: {
+                            select: {
+                                id: true,
+                                content: true,
+                                isDeleted: true,
+                                senderId: true,
+                                sender: {
+                                    select: { id: true, username: true },
+                                },
                             },
                         },
-                    }),
-                    prisma.chatRoom
-                        .update({ where: { id: room.id }, data: { updatedAt: new Date() } })
-                        .catch(console.error),
-                ]);
+                    },
+                });
 
                 const sentMessage = clientTempId ? { ...message, clientTempId } : message;
                 io.to(room.id).emit("message_sent", sentMessage);
                 callback?.({ ok: true, message: sentMessage });
+
+                prisma.chatRoom
+                    .update({ where: { id: room.id }, data: { updatedAt: new Date() } })
+                    .catch(console.error);
             } catch (error) {
                 replyError(callback, "Could not send message");
             }
@@ -164,8 +183,12 @@ export const registerChatSocket = (io) => {
             }
 
             try {
-                const room = await getRoomForUser(roomId, userId);
-                if (!room) return replyError(callback, "Chat room not found");
+                let room = socket.data.acceptedRooms?.get(roomId);
+                if (!room) {
+                    room = await getRoomForUser(roomId, userId);
+                    if (!room) return replyError(callback, "Chat room not found");
+                    socket.data.acceptedRooms?.set(room.id, room);
+                }
 
                 const updated = await prisma.message.updateManyAndReturn({
                     where: { id: { in: messageIds }, chatRoomId: room.id, senderId: { not: userId } },
@@ -174,15 +197,15 @@ export const registerChatSocket = (io) => {
                 });
                 const validIds = [...new Set(updated.map((message) => message.id))];
 
-                if (validIds.length > 0) {
-                    await prisma.user.update({
-                        where: { id: userId },
-                        data: { deliveredMessages: { connect: validIds.map((id) => ({ id })) } },
-                    });
-                }
-
                 io.to(room.id).emit("message_delivered", { messageIds: validIds, roomId: room.id, userId });
                 callback?.({ ok: true });
+
+                if (validIds.length > 0) {
+                    prisma.user.update({
+                        where: { id: userId },
+                        data: { deliveredMessages: { connect: validIds.map((id) => ({ id })) } },
+                    }).catch(console.error);
+                }
             } catch (error) {
                 replyError(callback, "Could not update delivery");
             }
@@ -194,25 +217,32 @@ export const registerChatSocket = (io) => {
             }
 
             try {
-                const room = await getRoomForUser(roomId, userId);
-                if (!room) return replyError(callback, "Chat room not found");
+                let room = socket.data.acceptedRooms?.get(roomId);
+                if (!room) {
+                    room = await getRoomForUser(roomId, userId);
+                    if (!room) return replyError(callback, "Chat room not found");
+                    socket.data.acceptedRooms?.set(room.id, room);
+                }
 
                 const updated = await prisma.message.updateManyAndReturn({
                     where: { id: { in: messageIds }, chatRoomId: room.id, senderId: { not: userId } },
-                    data: { isRead: true },
+                    data: { isRead: true, isDelivered: true },
                     select: { id: true },
                 });
                 const validIds = [...new Set(updated.map((message) => message.id))];
 
-                if (validIds.length > 0) {
-                    await prisma.user.update({
-                        where: { id: userId },
-                        data: { readMessages: { connect: validIds.map((id) => ({ id })) } },
-                    });
-                }
-
                 io.to(room.id).emit("message_read", { messageIds: validIds, roomId: room.id, userId });
                 callback?.({ ok: true });
+
+                if (validIds.length > 0) {
+                    prisma.user.update({
+                        where: { id: userId },
+                        data: {
+                            readMessages: { connect: validIds.map((id) => ({ id })) },
+                            deliveredMessages: { connect: validIds.map((id) => ({ id })) },
+                        },
+                    }).catch(console.error);
+                }
             } catch (error) {
                 replyError(callback, "Could not update read status");
             }

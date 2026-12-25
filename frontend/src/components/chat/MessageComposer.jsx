@@ -18,7 +18,12 @@ const ephemeralDurations = [
     { label: "1 hour", value: 3600 },
 ];
 
-export default function MessageComposer({ roomId, receiverId }) {
+export default function MessageComposer({
+    roomId,
+    receiverId,
+    replyingTo,
+    onCancelReply,
+}) {
     const dispatch = useDispatch();
     const user = useSelector((state) => state.user.user);
     const [content, setContent] = useState("");
@@ -113,6 +118,7 @@ export default function MessageComposer({ roomId, receiverId }) {
         }
 
         const clientTempId = `temp-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+        const activeReply = replyingTo;
         const isTextOnly = !hasFiles;
         const expiresAt = isEphemeral
             ? new Date(Date.now() + ephemeralDuration * 1000).toISOString()
@@ -140,7 +146,8 @@ export default function MessageComposer({ roomId, receiverId }) {
                     videoUrls: [],
                     isEphemeral,
                     expiresAt,
-                    replyToId: null,
+                    replyToId: activeReply?.id || null,
+                    replyTo: activeReply || null,
                     isEdited: false,
                     isDeleted: false,
                     isRead: false,
@@ -150,6 +157,8 @@ export default function MessageComposer({ roomId, receiverId }) {
                 }),
             );
         }
+
+        onCancelReply?.();
 
         if (!isTextOnly) setIsSending(true);
         try {
@@ -172,6 +181,7 @@ export default function MessageComposer({ roomId, receiverId }) {
                 videoUrls,
                 isEphemeral,
                 expiresAt,
+                replyToId: activeReply?.id || null,
                 clientTempId,
             };
 
@@ -273,6 +283,29 @@ export default function MessageComposer({ roomId, receiverId }) {
                             </button>
                         </span>
                     ))}
+                </div>
+            )}
+
+            {replyingTo && (
+                <div className="mb-2 flex items-center gap-2 rounded-lg border-l-2 border-indigo-500 bg-indigo-50 px-2.5 py-1.5 text-xs text-indigo-900">
+                    <div className="min-w-0 flex-1">
+                        <span className="font-semibold">
+                            @{replyingTo.sender?.username || "unknown"}
+                        </span>
+                        <p className="truncate opacity-80">
+                            {replyingTo.isDeleted
+                                ? "Deleted message"
+                                : replyingTo.content || "Attachment"}
+                        </p>
+                    </div>
+                    <button
+                        type="button"
+                        onClick={onCancelReply}
+                        aria-label="Cancel reply"
+                        className="rounded-full p-1 hover:bg-indigo-100"
+                    >
+                        <X className="size-3.5" aria-hidden="true" />
+                    </button>
                 </div>
             )}
 

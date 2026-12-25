@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { ArrowLeft, Info, Lock, Phone, UsersRound, Video } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -48,6 +48,10 @@ export default function ChatWindow({ room, onBack, onOpenInfo }) {
     const memberCount = roomMembers.length || members.length;
     const acknowledgedRef = useRef(new Set());
     const endRef = useRef(null);
+    const [replyingTo, setReplyingTo] = useState(null);
+    const activeReplyingTo =
+        replyingTo?.roomId === roomId ? replyingTo.message : null;
+    const handleReply = (message) => setReplyingTo({ roomId, message });
 
     useEffect(() => {
         acknowledgedRef.current = new Set();
@@ -57,20 +61,10 @@ export default function ChatWindow({ room, onBack, onOpenInfo }) {
         const socket = getSocket();
         if (!socket?.connected || !roomId) return;
 
-        const deliveredIds = [];
         const readIds = [];
         messages.forEach((message) => {
             if (message.senderId === user?.id || message.isDeleted) return;
             if (String(message.id).startsWith("temp-")) return;
-
-            const deliveredKey = `delivered:${message.id}`;
-            if (
-                !message.isDelivered &&
-                !acknowledgedRef.current.has(deliveredKey)
-            ) {
-                acknowledgedRef.current.add(deliveredKey);
-                deliveredIds.push(message.id);
-            }
 
             const readKey = `read:${message.id}`;
             if (!message.isRead && !acknowledgedRef.current.has(readKey)) {
@@ -79,12 +73,6 @@ export default function ChatWindow({ room, onBack, onOpenInfo }) {
             }
         });
 
-        if (deliveredIds.length > 0) {
-            socket.emit("message_delivered", {
-                roomId,
-                messageIds: deliveredIds,
-            });
-        }
         if (readIds.length > 0) {
             socket.emit("message_read", { roomId, messageIds: readIds });
         }
@@ -258,6 +246,7 @@ export default function ChatWindow({ room, onBack, onOpenInfo }) {
                             roomId={roomId}
                             currentUserId={user?.id}
                             isGroup={room.isGroup}
+                            onReply={handleReply}
                         />
                     ))}
                 </div>
@@ -272,6 +261,8 @@ export default function ChatWindow({ room, onBack, onOpenInfo }) {
                 key={roomId}
                 roomId={roomId}
                 receiverId={room.isGroup ? null : (otherMember?.id ?? null)}
+                replyingTo={activeReplyingTo}
+                onCancelReply={() => setReplyingTo(null)}
             />
         </div>
     );

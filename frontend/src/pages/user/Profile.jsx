@@ -42,6 +42,7 @@ import { SkeletonText } from "@/components/ui/skeleton-text";
 import signBackground from "@/assets/sign.jpg";
 import InfiniteScroll from "react-infinite-scroll-component";
 import { format } from "date-fns";
+import { openImageViewer } from "@/utils/imageViewer";
 
 const ProfileHeaderSkeleton = () => (
   <section
@@ -191,23 +192,50 @@ const Profile = () => {
       {profile && (
         <section className="mb-5 overflow-hidden rounded-2xl border bg-card">
           <div className="h-48 overflow-hidden bg-muted sm:h-52">
-            <img
-              src={profile.coverUrl || signBackground}
-              alt=""
-              className="h-full w-full object-cover"
-            />
+            <button
+              type="button"
+              className="h-full w-full cursor-zoom-in"
+              onClick={() =>
+                openImageViewer(
+                  profile.coverUrl || signBackground,
+                  `${fullName}'s cover photo`,
+                )
+              }
+              aria-label="View cover photo"
+            >
+              <img
+                src={profile.coverUrl || signBackground}
+                alt=""
+                className="h-full w-full object-cover"
+              />
+            </button>
           </div>
 
           <div className="px-5 pb-5">
             <div className="-mt-16 flex items-end justify-between">
-              <Avatar className="size-32 border-4 border-card sm:size-36">
-                {profile.avatarUrl && (
-                  <AvatarImage src={profile.avatarUrl} alt={fullName} />
-                )}
-                <AvatarFallback className="text-xl font-semibold">
-                  {fallbackName}
-                </AvatarFallback>
-              </Avatar>
+              {profile.avatarUrl ? (
+                <button
+                  type="button"
+                  className="cursor-zoom-in rounded-full"
+                  onClick={() =>
+                    openImageViewer(profile.avatarUrl, `${fullName}'s profile photo`)
+                  }
+                  aria-label="View profile photo"
+                >
+                  <Avatar className="size-32 border-4 border-card sm:size-36">
+                    <AvatarImage src={profile.avatarUrl} alt={fullName} />
+                    <AvatarFallback className="text-xl font-semibold">
+                      {fallbackName}
+                    </AvatarFallback>
+                  </Avatar>
+                </button>
+              ) : (
+                <Avatar className="size-32 border-4 border-card sm:size-36">
+                  <AvatarFallback className="text-xl font-semibold">
+                    {fallbackName}
+                  </AvatarFallback>
+                </Avatar>
+              )}
 
               {isOwnProfile ? (
                 <div className="mb-1 flex items-center gap-2">

@@ -12,6 +12,7 @@ import {
     markEphemeralOpened,
     receiveDeletedMessage,
     receiveMessage,
+    getMessages,
     receiveUpdatedMessage,
     setMessageLiked,
     setMessageStatus,
@@ -29,6 +30,14 @@ export const useChatSocket = () => {
 
         const handleMessageSent = (message) => {
             dispatch(receiveMessage(message));
+
+            if (
+                message?.chatRoomId &&
+                ((message.imageUrls?.length || 0) > 0 ||
+                    (message.videoUrls?.length || 0) > 0)
+            ) {
+                dispatch(getMessages({ roomId: message.chatRoomId, limit: 50 }));
+            }
         };
 
         const handleMessageUpdated = (message) => {
@@ -104,7 +113,7 @@ export const useChatSocket = () => {
             if (!roomId) return;
             dispatch(clearIncomingCallForRoom(roomId));
         };
-        
+
         const handleCallEnd = ({ roomId }) => {
             if (!roomId) return;
             dispatch(clearCallForRoom(roomId));

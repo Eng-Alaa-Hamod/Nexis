@@ -10,6 +10,7 @@ import {
 } from "@/store/comment/commentSlice";
 import ConfirmActionDialog from "@/components/ui/confirm-action-dialog";
 import { useNavigate } from "react-router-dom";
+import { openImageViewer } from "@/utils/imageViewer";
 import InfiniteScroll from "react-infinite-scroll-component";
 import Spinner from "@/components/spinner/spinner";
 
@@ -146,7 +147,9 @@ export default function CommentItem({
             <img
               src={comment.imageUrl}
               alt="Comment attachment"
-              className="block max-h-72 max-w-full rounded-xl object-contain"
+              title="Click to view full size"
+              onClick={() => openImageViewer(comment.imageUrl, "Comment attachment")}
+              className="block max-h-72 max-w-full cursor-zoom-in rounded-xl object-contain"
               loading="lazy"
               decoding="async"
               fetchPriority="low"

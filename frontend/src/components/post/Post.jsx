@@ -18,6 +18,7 @@ import PostLikes from "@/components/post/PostLikes";
 import ShareButton from "@/components/share/ShareButton";
 import ConfirmActionDialog from "@/components/ui/confirm-action-dialog";
 import { Skeleton } from "@/components/ui/skeleton";
+import { openImageViewer } from "@/utils/imageViewer";
 import { SkeletonText } from "@/components/ui/skeleton-text";
 import {
   Drawer,
@@ -263,9 +264,10 @@ export default function Post({ post, canEdit = false }) {
                   <img
                     src={media.src}
                     alt={`Post by ${authorName}`}
-                    title="Double-click to like"
+                    title="Click to view full size; double-click to like"
+                    onClick={() => openImageViewer(media.src, `Post by ${authorName}`)}
                     onDoubleClick={handleMediaDoubleClick}
-                    className={`${mediaClassName} bg-muted object-cover transition-transform duration-300 hover:scale-[1.02]`}
+                    className={`${mediaClassName} cursor-zoom-in bg-muted object-cover transition-transform duration-300 hover:scale-[1.02]`}
                     loading="lazy"
                     decoding="async"
                     fetchPriority="low"

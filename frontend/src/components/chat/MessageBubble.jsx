@@ -7,6 +7,7 @@ import {
     Clock3,
     Heart,
     Info,
+    MessageCircleReply,
     Pencil,
     Send,
     Timer,
@@ -22,6 +23,7 @@ import {
     getFullName,
 } from "@/components/chat/chatUtils";
 import { getSocket } from "@/utils/socket";
+import { openImageViewer } from "@/utils/imageViewer";
 import {
     deleteMessage,
     expireEphemeralMessage,
@@ -34,10 +36,20 @@ export default function MessageBubble({
     roomId,
     currentUserId,
     isGroup,
+    onReply,
 }) {
     const dispatch = useDispatch();
     const likesData = useSelector(
         (state) => state.chat.likesByMessage[message.id],
+    );
+    const replyTarget = useSelector(
+        (state) =>
+            message.replyTo ||
+            (message.replyToId
+                ? state.chat.messagesByRoom[roomId]?.find(
+                      (item) => item.id === message.replyToId,
+                  )
+                : null),
     );
     const [isEditing, setIsEditing] = useState(false);
     const [editContent, setEditContent] = useState(message.content ?? "");
@@ -263,18 +275,17 @@ export default function MessageBubble({
                         </button>
                     ) : (
                         <div className="space-y-1.5">
-                            {message.replyTo && (
+                            {replyTarget && (
                                 <div className="rounded-lg border-l-2 border-current/40 bg-black/5 px-2 py-1 text-xs opacity-80">
                                     <span className="font-semibold">
                                         @
-                                        {message.replyTo.sender?.username ||
+                                        {replyTarget.sender?.username ||
                                             "unknown"}
                                     </span>
                                     <p className="line-clamp-2">
-                                        {message.replyTo.isDeleted
+                                        {replyTarget.isDeleted
                                             ? "Deleted message"
-                                            : message.replyTo.content ||
-                                              "Attachment"}
+                                            : replyTarget.content || "Attachment"}
                                     </p>
                                 </div>
                             )}
@@ -294,19 +305,14 @@ export default function MessageBubble({
                                     }`}
                                 >
                                     {message.imageUrls.map((url) => (
-                                        <a
+                                        <img
                                             key={url}
-                                            href={url}
-                                            target="_blank"
-                                            rel="noreferrer"
-                                            className="block overflow-hidden rounded-xl"
-                                        >
-                                            <img
-                                                src={url}
-                                                alt="Message attachment"
-                                                className="max-h-64 w-full object-cover"
-                                            />
-                                        </a>
+                                            src={url}
+                                            alt="Message attachment"
+                                            title="Click to view full size"
+                                            onClick={() => openImageViewer(url, "Message attachment")}
+                                            className="max-h-64 w-full cursor-zoom-in object-cover"
+                                        />
                                     ))}
                                 </div>
                             )}
@@ -379,6 +385,21 @@ export default function MessageBubble({
 
                     {!isDeleted && !isEditing && !isPending && (
                         <div className="flex items-center gap-0.5 opacity-100 transition-opacity sm:opacity-0 sm:group-hover:opacity-100 sm:group-focus-within:opacity-100">
+                            {onReply && !isEphemeral && (
+                                <button
+                                    type="button"
+                                    onClick={() => onReply(message)}
+                                    aria-label="Reply to message"
+                                    title="Reply"
+                                    className="rounded-full p-1 text-muted-foreground transition hover:bg-muted hover:text-foreground"
+                                >
+                                    <MessageCircleReply
+                                        className="size-3.5"
+                                        aria-hidden="true"
+                                    />
+                                </button>
+                            )}
+
                             <button
                                 type="button"
                                 onClick={handleToggleLike}
