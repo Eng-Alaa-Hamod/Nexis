@@ -5,6 +5,7 @@ import { ImagePlus, Send, Timer, Video, X } from "lucide-react";
 import Spinner from "@/components/spinner/spinner";
 import { getErrorMessageText } from "@/components/chat/chatUtils";
 import { getSocket } from "@/utils/socket";
+import { decryptMsg, encryptMsg, initSodium } from "@/crypto/msgCrypto";
 import {
     addOptimisticMessage,
     markMessageFailed,
@@ -36,6 +37,27 @@ export default function MessageComposer({
     const videoInputRef = useRef(null);
     const typingRef = useRef(false);
     const typingTimeoutRef = useRef(null);
+    const [sodiumReady, setSodiumReady] = useState(false);
+    const roomKey = sessionStorage.getItem(`nexis:roomkey:${roomId}`);
+
+    useEffect(() => {
+        initSodium().then(() => setSodiumReady(true));
+    }, []);
+
+    let replyPreview = replyingTo?.content;
+    if (replyPreview?.startsWith("enc:s1:")) {
+        if (!roomKey) {
+            replyPreview = "Encrypted message";
+        } else if (!sodiumReady) {
+            replyPreview = "Decrypting...";
+        } else {
+            try {
+                replyPreview = decryptMsg(replyPreview, roomKey);
+            } catch {
+                replyPreview = "Unable to decrypt this message.";
+            }
+        }
+    }
 
     useEffect(
         () => () => {
@@ -120,6 +142,16 @@ export default function MessageComposer({
         const clientTempId = `temp-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
         const activeReply = replyingTo;
         const isTextOnly = !hasFiles;
+        let contentToSend = trimmedContent;
+        if (roomKey && trimmedContent) {
+            try {
+                await initSodium();
+                contentToSend = encryptMsg(trimmedContent, roomKey);
+            } catch {
+                toast.error("Could not encrypt the message. Nothing was sent.");
+                return;
+            }
+        }
         const expiresAt = isEphemeral
             ? new Date(Date.now() + ephemeralDuration * 1000).toISOString()
             : null;
@@ -176,7 +208,7 @@ export default function MessageComposer({
             const payload = {
                 roomId,
                 receiverId: receiverId || null,
-                content: trimmedContent,
+                content: contentToSend,
                 imageUrls,
                 videoUrls,
                 isEphemeral,
@@ -295,7 +327,7 @@ export default function MessageComposer({
                         <p className="truncate opacity-80">
                             {replyingTo.isDeleted
                                 ? "Deleted message"
-                                : replyingTo.content || "Attachment"}
+                                : replyPreview || "Attachment"}
                         </p>
                     </div>
                     <button
