@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { toast } from "react-toastify";
 import { Compass, MessageCircle, Plus, Search, UserPlus } from "lucide-react";
@@ -8,6 +8,7 @@ import { SkeletonText } from "@/components/ui/skeleton-text";
 import EmptyState from "@/components/ui/empty-state";
 import InlineAlert from "@/components/ui/inline-alert";
 import UserAvatar from "@/components/chat/UserAvatar";
+import { decryptMsg, initSodium } from "@/crypto/msgCrypto";
 import {
     getErrorMessageText,
     getFullName,
@@ -44,11 +45,32 @@ const ChatList = ({ onSelectRoom, onOpenCreate }) => {
     const [publicQuery, setPublicQuery] = useState("");
     const [joiningRoomId, setJoiningRoomId] = useState(null);
     const [openingFriendId, setOpeningFriendId] = useState(null);
+    const [sodiumReady, setSodiumReady] = useState(false);
+
+    useEffect(() => {
+        initSodium().then(() => setSodiumReady(true));
+    }, []);
+
+    const getPreviewText = (room, message) => {
+        if (!message) return "No messages yet";
+        if (!message.content) return "Attachment";
+        if (!message.content.startsWith("enc:s1:")) return message.content;
+        if (!sodiumReady) return "Encrypted message";
+
+        const roomKey = sessionStorage.getItem(`nexis:roomkey:${room.id}`);
+        if (!roomKey) return "Encrypted message";
+
+        try {
+            return decryptMsg(message.content, roomKey) || "Encrypted message";
+        } catch {
+            return "Encrypted message";
+        }
+    };
 
     const roomsList = [...rooms]
         .filter((room) => {
             const title = getRoomTitle(room, user?.id);
-            const lastMessage = room.messages?.[0]?.content ?? "";
+            const lastMessage = getPreviewText(room, room.messages?.[0]);
             const searchText = `${title} ${lastMessage}`.toLowerCase();
             return searchText.includes(query.trim().toLowerCase());
         })
@@ -327,7 +349,7 @@ const ChatList = ({ onSelectRoom, onOpenCreate }) => {
                                               lastMessage.senderId === user?.id
                                                   ? "You: "
                                                   : ""
-                                          }${lastMessage.content || "Attachment"}`
+                                          }${getPreviewText(room, lastMessage)}`
                                         : "No messages yet";
 
                                     return (
