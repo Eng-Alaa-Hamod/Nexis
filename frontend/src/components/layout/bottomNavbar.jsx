@@ -2,6 +2,7 @@ import {
   Compass,
   House,
   Menu,
+  MessageCircle,
   Search,
   Settings,
   UserRound,
@@ -25,6 +26,7 @@ export const BottomNavbar = () => {
 
   const items = [
     { icon: House, label: "Feed", to: "/feed", end: true },
+    { icon: MessageCircle, label: "Chat", to: "/chat" },
     ...(user?.id
       ? [{ icon: UserRound, label: "Profile", to: `/users/${user.id}` }]
       : []),
@@ -34,6 +36,7 @@ export const BottomNavbar = () => {
 
   const navigationItems = [
     { icon: House, label: "Feed", to: "/feed", end: true },
+    { icon: MessageCircle, label: "Messages", to: "/chat" },
     { icon: Compass, label: "Discover people", to: "/users/discover" },
     { icon: Search, label: "Search posts", to: "/posts/search" },
     ...(user?.id

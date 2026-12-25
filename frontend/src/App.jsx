@@ -7,6 +7,7 @@ import { useIsMobile } from './hooks/use-mobile'
 import { BottomNavbar } from './components/layout/bottomNavbar.jsx'
 import MainSpinnerPages from './components/spinner/MainSpinnerPages.jsx'
 import { useSocket } from './hooks/useSocket'
+import CallModal from './components/chat/CallModal.jsx'
 
 const Login = lazy(() => import('./pages/auth/Login.jsx'))
 const Signup = lazy(() => import('./pages/auth/Signup.jsx'))
@@ -21,6 +22,7 @@ const UpdateStory = lazy(() => import('./pages/stories/UpdateStory.jsx'))
 const Profile = lazy(() => import('./pages/user/Profile.jsx'))
 const DiscoverUser = lazy(() => import('./pages/user/DiscoverUser.jsx'))
 const FollowRequests = lazy(() => import('./pages/follow/FollowRequests.jsx'))
+const Chat = lazy(() => import('./pages/chat/Chat.jsx'))
 const AccountSettings = lazy(() => import('./pages/settings/AccountSettings.jsx'))
 const ErrorPage = lazy(() => import('./pages/ErrorPage.jsx'))
 
@@ -55,6 +57,7 @@ function App() {
             <Route path="/users/discover" element={<DiscoverUser />} />
             <Route path="/users/:userId" element={<Profile />} />
             <Route path="/follow/requests" element={<FollowRequests />} />
+            <Route path="/chat" element={<Chat />} />
 
             <Route path="/settings/account" element={<AccountSettings />} />
           </Route>
@@ -62,6 +65,7 @@ function App() {
 
         <Route path="*" element={<ErrorPage />} />
       </Routes>
+      <CallModal />
     </Suspense>
   )
 }

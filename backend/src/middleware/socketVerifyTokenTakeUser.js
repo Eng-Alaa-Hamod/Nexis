@@ -8,7 +8,7 @@ export const socketVerifyTokenTakeUser = async (socket, next) => {
     const token = socket.handshake.auth?.token;
 
     if (!token) {
-        return next(new AppError("Authentication required", 401, FAIL));
+        return next(AppError("Authentication required", 401, FAIL));
     }
 
     try {
@@ -20,7 +20,7 @@ export const socketVerifyTokenTakeUser = async (socket, next) => {
         });
 
         if (!user) {
-            return next(new AppError("Invalid user", 401, FAIL));
+            return next(AppError("Invalid user", 401, FAIL));
         }
 
         socket.user = user;
@@ -28,6 +28,6 @@ export const socketVerifyTokenTakeUser = async (socket, next) => {
         socket.userId = user.id;
         next();
     } catch {
-        return next(new AppError("Invalid token", 401, FAIL));
+        return next(AppError("Invalid token", 401, FAIL));
     }
 };

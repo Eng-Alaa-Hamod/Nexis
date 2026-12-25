@@ -35,10 +35,7 @@ const getMessages = asyncWrapper(async (req, res, next) => {
     const limit = Math.min(Math.max(Number(req.query.limit) || 50, 1), 100);
 
     const messages = await prisma.message.findMany({
-        where: {
-            chatRoomId: roomId,
-            isDeleted: false,
-        },
+        where: { chatRoomId: roomId },
         select: messageSelect,
         orderBy: { createdAt: "desc" },
         take: limit,
@@ -140,6 +137,8 @@ const updateMessage = asyncWrapper(async (req, res, next) => {
         select: messageSelect,
     });
 
+    req.app.get("io")?.to(message.chatRoomId).emit("message_updated", message);
+
     res.status(200).json({
         status: SUCCESS,
         message: "Message updated successfully",
@@ -160,6 +159,8 @@ const deleteMessage = asyncWrapper(async (req, res, next) => {
         },
         select: messageSelect,
     });
+
+    req.app.get("io")?.to(message.chatRoomId).emit("message_deleted", message);
 
     res.status(200).json({
         status: SUCCESS,

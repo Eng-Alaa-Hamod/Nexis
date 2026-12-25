@@ -6,11 +6,16 @@ export const roomSelect = {
   isGroup: true,
   createdAt: true,
   updatedAt: true,
-  admins: {
-    select: { id: true, username: true, firstName: true, secondName: true, avatarUrl: true, isOnline: true, lastSeenAt: true },
-  },
-  members: {
-    select: { id: true, username: true, firstName: true, secondName: true, avatarUrl: true, isOnline: true, lastSeenAt: true },
+  chatRoomMembers: {
+    where: { status: "ACCEPTED" },
+    select: {
+      userId: true,
+      role: true,
+      status: true,
+      user: {
+        select: { id: true, username: true, firstName: true, secondName: true, avatarUrl: true, isOnline: true, lastSeenAt: true },
+      },
+    },
   },
 };
 
@@ -49,7 +54,8 @@ export const messageSelect = {
 export const withRoomAvatar = (room, userId) => {
   if (!room || room.isGroup) return room;
 
-  const otherMember = room.members?.find((member) => member.id !== userId);
+  const otherMembership = room.chatRoomMembers?.find((member) => member.userId !== userId);
+  const otherMember = otherMembership?.user ?? room.members?.find((member) => member.id !== userId);
   return {
     ...room,
     avatarUrl: otherMember?.avatarUrl || null,

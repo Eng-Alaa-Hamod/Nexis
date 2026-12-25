@@ -221,6 +221,25 @@ export const getMessages = createAsyncThunk(
     }
 );
 
+export const uploadChatMedia = createAsyncThunk(
+    "chat/uploadChatMedia",
+    async ({ roomId, images = [], videos = [] }, { getState, rejectWithValue }) => {
+        try {
+            const formData = new FormData();
+            images.forEach((file) => formData.append("image", file));
+            videos.forEach((file) => formData.append("video", file));
+            const res = await axios.post(
+                chatUrl(`/rooms/${roomId}/media`),
+                formData,
+                getAuthConfig(getState().user.token)
+            );
+            return res.data.data;
+        } catch (error) {
+            return rejectWithValue(getErrorMessage(error, "Failed to upload media"));
+        }
+    }
+);
+
 export const getMessageLikes = createAsyncThunk(
     "chat/getMessageLikes",
     async ({ messageId, page = 1, limit = 20 }, { getState, rejectWithValue }) => {
@@ -296,6 +315,7 @@ const initialState = {
     likesByMessage: {},
     readByByMessage: {},
     typingByRoom: {},
+    unreadByRoom: {},
     invitation: null,
     isLoading: false,
     isLoadingRooms: false,
@@ -320,12 +340,42 @@ const chatSlice = createSlice({
         clearActiveRoom(state) {
             state.activeRoomId = null;
         },
+        clearRoomUnread(state, action) {
+            state.unreadByRoom[action.payload] = 0;
+        },
+        addOptimisticMessage(state, action) {
+            const message = action.payload;
+            if (!message?.chatRoomId) return;
+
+            const messages = state.messagesByRoom[message.chatRoomId] || [];
+            state.messagesByRoom[message.chatRoomId] = [...messages, message];
+        },
+        markMessageFailed(state, action) {
+            const { roomId, clientTempId } = action.payload;
+            const messages = state.messagesByRoom[roomId] || [];
+
+            state.messagesByRoom[roomId] = messages.map((message) =>
+                message.clientTempId === clientTempId
+                    ? { ...message, status: "failed" }
+                    : message
+            );
+        },
         receiveMessage(state, action) {
             const message = action.payload;
             if (!message?.chatRoomId) return;
 
             const messages = state.messagesByRoom[message.chatRoomId] || [];
-            if (!messages.some((item) => item.id === message.id)) {
+            const tempIndex = message.clientTempId
+                ? messages.findIndex(
+                    (item) => item.clientTempId === message.clientTempId && item.id !== message.id
+                )
+                : -1;
+
+            if (tempIndex !== -1) {
+                const nextMessages = [...messages];
+                nextMessages[tempIndex] = message;
+                state.messagesByRoom[message.chatRoomId] = nextMessages;
+            } else if (!messages.some((item) => item.id === message.id)) {
                 state.messagesByRoom[message.chatRoomId] = [...messages, message];
             }
 
@@ -337,6 +387,37 @@ const chatSlice = createSlice({
                     messages: [message],
                 };
             }
+
+            if (message.chatRoomId !== state.activeRoomId) {
+                state.unreadByRoom[message.chatRoomId] = (state.unreadByRoom[message.chatRoomId] || 0) + 1;
+            }
+        },
+        receiveUpdatedMessage(state, action) {
+            const message = action.payload;
+            if (!message?.chatRoomId) return;
+
+            const messages = state.messagesByRoom[message.chatRoomId] || [];
+            state.messagesByRoom[message.chatRoomId] = messages.map((item) =>
+                item.id === message.id ? message : item
+            );
+
+            const roomIndex = state.rooms.findIndex((room) => room.id === message.chatRoomId);
+            if (roomIndex !== -1) {
+                state.rooms[roomIndex] = {
+                    ...state.rooms[roomIndex],
+                    updatedAt: message.updatedAt || message.createdAt,
+                    messages: [message],
+                };
+            }
+        },
+        receiveDeletedMessage(state, action) {
+            const message = action.payload;
+            if (!message?.chatRoomId) return;
+
+            const messages = state.messagesByRoom[message.chatRoomId] || [];
+            state.messagesByRoom[message.chatRoomId] = messages.map((item) =>
+                item.id === message.id ? message : item
+            );
         },
         setTyping(state, action) {
             const { roomId, userId, isTyping } = action.payload;
@@ -347,11 +428,12 @@ const chatSlice = createSlice({
                 : typingUsers.filter((id) => id !== userId);
         },
         setMessageStatus(state, action) {
-            const { messageId, roomId, status, userId } = action.payload;
+            const { messageId, messageIds, roomId, status, userId } = action.payload;
+            const ids = messageIds || (messageId ? [messageId] : []);
             const messages = state.messagesByRoom[roomId] || [];
 
             state.messagesByRoom[roomId] = messages.map((message) => {
-                if (message.id !== messageId) return message;
+                if (!ids.includes(message.id)) return message;
 
                 if (status === "delivered") {
                     return { ...message, isDelivered: true };
@@ -389,6 +471,21 @@ const chatSlice = createSlice({
             state.messagesByRoom[roomId] = messages.map((message) =>
                 message.id === messageId
                     ? { ...message, isDeleted: true, content: null, imageUrls: [], videoUrls: [] }
+                    : message
+            );
+        },
+        markEphemeralOpened(state, action) {
+            const { messageId, roomId, userId } = action.payload;
+            const messages = state.messagesByRoom[roomId] || [];
+            state.messagesByRoom[roomId] = messages.map((message) =>
+                message.id === messageId
+                    ? {
+                        ...message,
+                        openedAt: message.openedAt || new Date().toISOString(),
+                        viewedByIds: userId
+                            ? [...new Set([...(message.viewedByIds || []), userId])]
+                            : message.viewedByIds,
+                    }
                     : message
             );
         },
@@ -638,6 +735,18 @@ const chatSlice = createSlice({
                 state.isActionLoading = false;
                 state.error = action.payload || "Failed to fetch messages";
             })
+            .addCase(uploadChatMedia.pending, (state) => {
+                state.isActionLoading = true;
+                state.error = null;
+            })
+            .addCase(uploadChatMedia.fulfilled, (state) => {
+                state.isActionLoading = false;
+                state.error = null;
+            })
+            .addCase(uploadChatMedia.rejected, (state, action) => {
+                state.isActionLoading = false;
+                state.error = action.payload || "Failed to upload media";
+            })
             .addCase(getMessageLikes.pending, (state) => {
                 state.isActionLoading = true;
                 state.error = null;
@@ -710,11 +819,17 @@ export const {
     setActiveRoom,
     clearChatError,
     clearActiveRoom,
+    clearRoomUnread,
+    addOptimisticMessage,
+    markMessageFailed,
     receiveMessage,
     setTyping,
     setMessageStatus,
     setMessageLiked,
     expireEphemeralMessage,
+    markEphemeralOpened,
+    receiveUpdatedMessage,
+    receiveDeletedMessage,
 } = chatSlice.actions;
 
 export default chatSlice.reducer;

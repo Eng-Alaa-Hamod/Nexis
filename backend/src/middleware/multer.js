@@ -51,5 +51,31 @@ export const uploadStoryImage = createUpload("social-media/stories/images", "ima
 export const uploadStoryVideo = createUpload("social-media/stories/videos", "video");
 export const uploadCommentImage = createUpload("social-media/comments/images", "image");
 export const uploadCommentVideo = createUpload("social-media/comments/videos", "video");
-export const uploadChatImage = createUpload("social-media/chat/images", "image");
-export const uploadChatVideo = createUpload("social-media/chat/videos", "video");
+
+// upload chat app 
+
+export const uploadChatMedia = multer({
+    storage: new CloudinaryStorage({
+        cloudinary,
+        params: (req, file) => {
+            const isVideo = file.mimetype.startsWith("video/");
+            return {
+                folder: isVideo ? "social-media/chat/videos" : "social-media/chat/images",
+                allowed_formats: isVideo ? uploadTypes.video.formats : uploadTypes.image.formats,
+                resource_type: isVideo ? "video" : "image",
+            };
+        },
+    }),
+    limits: {
+        fileSize: 50 * 1024 * 1024
+    },
+    fileFilter(req, file, callback) {
+        const allowedTypes = [...uploadTypes.image.mimeTypes, ...uploadTypes.video.mimeTypes];
+        if (!allowedTypes.includes(file.mimetype)) {
+            const error = new Error("Unsupported file type");
+            error.statusCode = 400;
+            return callback(error);
+        }
+        callback(null, true);
+    }
+});

@@ -30,6 +30,24 @@ const getRooms = asyncWrapper(async (req, res, next) => {
                     senderId: true,
                 },
             },
+            chatRoomMembers: {
+                where: { status: ACCEPTED },
+                select: {
+                    userId: true,
+                    role: true,
+                    user: {
+                        select: {
+                            id: true,
+                            username: true,
+                            firstName: true,
+                            secondName: true,
+                            avatarUrl: true,
+                            isOnline: true,
+                            lastSeenAt: true,
+                        },
+                    },
+                },
+            },
         },
         orderBy: { updatedAt: "desc" },
     })
@@ -214,7 +232,7 @@ const createRoom = asyncWrapper(async (req, res, next) => {
             select: roomSelect,
         });
 
-        if (existing && existing.members.length === 2) {
+        if (existing && existing.chatRoomMembers.length === 2) {
             return res.status(200).json({
                 status: SUCCESS,
                 message: "Direct chat room found",
@@ -319,14 +337,14 @@ const updateRoom = asyncWrapper(async (req, res, next) => {
     res.status(200).json({
         status: SUCCESS,
         message: "Chat room updated successfully",
-        data: { ...data },
+        data: { id: roomId, ...data },
     });
 });
 
 const getAcceptedChatMembership = async (roomId, userId) => {
     return await prisma.chatRoomMember.findUnique({
         where: { userId_roomId: { userId, roomId } },
-        select: { id: true, role: true, status: true },
+        select: { role: true, status: true },
     });
 }
 

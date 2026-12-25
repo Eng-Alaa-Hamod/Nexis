@@ -10,7 +10,7 @@ import {
   authorizeChatMessageOwner,
 } from "../middleware/authorizeChatRoom.js";
 import { verifyToken } from "../middleware/verifyToken.js";
-import { uploadChatImage, uploadChatVideo } from "../middleware/multer.js";
+import { uploadChatMedia } from "../middleware/multer.js";
 const router = express.Router();
 
 router.use(verifyToken);
@@ -22,8 +22,10 @@ router.post("/rooms/:roomId/join", chatRoomController.joinPublicRoom);
 router.post(
   "/rooms/:roomId/media",
   authorizeChatMember,
-  uploadChatImage.array("image", 10),
-  uploadChatVideo.array("video", 10),
+  uploadChatMedia.fields([
+    { name: "image", maxCount: 10 },
+    { name: "video", maxCount: 10 },
+  ]),
   chatMessageController.uploadChatMedia
 );
 
@@ -56,8 +58,10 @@ router.route("/rooms/:roomId/messages")
 router.route("/messages/:messageId")
   .patch(
     authorizeChatMessageOwner,
-    uploadChatImage.array("image", 10),
-    uploadChatVideo.array("video", 10),
+    uploadChatMedia.fields([
+      { name: "image", maxCount: 10 },
+      { name: "video", maxCount: 10 },
+    ]),
     chatMessageController.updateMessage
   )
   .delete(authorizeChatMessageOwner, chatMessageController.deleteMessage);

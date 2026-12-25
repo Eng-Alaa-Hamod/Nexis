@@ -58,7 +58,7 @@ const inviteMember = asyncWrapper(async (req, res, next) => {
 
     const invitationStatus = room.isGroup && !room.isPrivate ? ACCEPTED : PENDING;
 
-    const isMemberExists = await prisma.chatRoomMember.findFirst({
+    const isMemberExists = await prisma.chatRoomMember.findUnique({
         where: { userId_roomId: { userId, roomId } },
     })
 

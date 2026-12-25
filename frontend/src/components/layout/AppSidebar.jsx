@@ -4,6 +4,7 @@ import {
   Compass,
   House,
   LogOut,
+  MessageCircle,
   Search,
   UserRound,
   UserRoundPlus,
@@ -35,6 +36,7 @@ function AppSidebar() {
 
   const navigationItems = [
     { label: 'Feed', href: '/feed', icon: House },
+    { label: 'Messages', href: '/chat', icon: MessageCircle },
     { label: 'Discover people', href: '/users/discover', icon: Compass },
     { label: 'Search posts', href: '/posts/search', icon: Search },
     ...(user?.id
