@@ -32,6 +32,7 @@
     "react-error-boundary": "^6.1.7",
     "react-hook-form": "^7.93.0",
     "react-infinite-scroll-component": "^7.2.1",
+    "react-photo-view": "^1.2.7",
     "react-redux": "^9.3.1",
     "react-router-dom": "^7.18.7",
     "react-share": "^6.1.0",

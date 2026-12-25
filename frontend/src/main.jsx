@@ -10,6 +10,7 @@ import { ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 import "./utils/axiosInterceptor";
 import ErrorBoundaryComponent from "./components/error/ErrorBoundary";
+import { ImageViewerProvider } from "./utils/imageViewer";
 
 createRoot(document.getElementById("root")).render(
     <ErrorBoundaryComponent>
@@ -18,6 +19,7 @@ createRoot(document.getElementById("root")).render(
                 <Provider store={Store}>
                     <PersistGate loading={null} persistor={persister}>
                         <App />
+                        <ImageViewerProvider />
                         <ToastContainer position="top-right" autoClose={3000} />
                     </PersistGate>
                 </Provider>
