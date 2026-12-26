@@ -24,6 +24,37 @@ const replyError = (callback, message) => {
     callback?.({ ok: false, message })
 }
 
+const selectSentMessage = {
+    id: true,
+    content: true,
+    imageUrls: true,
+    videoUrls: true,
+    isDeleted: true,
+    isEphemeral: true,
+    expiresAt: true,
+    openedAt: true,
+    isRead: true,
+    isEdited: true,
+    isDelivered: true,
+    createdAt: true,
+    updatedAt: true,
+    senderId: true,
+    receiverId: true,
+    chatRoomId: true,
+    replyToId: true,
+    replyTo: {
+        select: {
+            id: true,
+            content: true,
+            isDeleted: true,
+            senderId: true,
+            sender: {
+                select: { id: true, username: true },
+            },
+        },
+    },
+};
+
 const decryptMessageFields = (message, roomId) => ({
     ...message,
     content: decryptMessage(message.content, roomId),
@@ -133,25 +164,17 @@ export const registerChatSocket = (io) => {
                         expiresAt: isEphemeral && expiresAt ? new Date(expiresAt) : null,
                         replyToId: validReplyToId,
                     },
-                    include: {
-                        sender: {
-                            select: { id: true, username: true, avatarUrl: true },
-                        },
-                        replyTo: {
-                            select: {
-                                id: true,
-                                content: true,
-                                isDeleted: true,
-                                senderId: true,
-                                sender: {
-                                    select: { id: true, username: true },
-                                },
-                            },
-                        },
-                    },
+                    select: selectSentMessage,
                 });
 
-                const decryptedMessage = decryptMessageFields(message, room.id);
+                const sender = {
+                    id: socket.user.id,
+                    username: socket.user.username,
+                    firstName: socket.user.firstName,
+                    secondName: socket.user.secondName,
+                    avatarUrl: socket.user.avatarUrl,
+                };
+                const decryptedMessage = decryptMessageFields({ ...message, sender }, room.id);
                 const sentMessage = clientTempId ? { ...decryptedMessage, clientTempId } : decryptedMessage;
                 io.to(room.id).emit("message_sent", sentMessage);
                 callback?.({ ok: true, message: sentMessage });

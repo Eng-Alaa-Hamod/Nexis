@@ -100,34 +100,29 @@ const getStories = asyncWrapper(async (req, res, next) => {
     const page = Math.max(Number.parseInt(req.query.page, 10) || 1, 1);
     const limit = 10;
 
-    const userFollowing = await prisma.follow.findMany({
-        where: {
-            followerId: userId,
-            status: ACCEPTED
-        },
-        select: { followingId: true }
-    });
+    const [userFollowing, blocks] = await Promise.all([
+        prisma.follow.findMany({
+            where: {
+                followerId: userId,
+                status: ACCEPTED
+            },
+            select: { followingId: true }
+        }),
+        prisma.block.findMany({
+            where: {
+                OR: [
+                    { blockerId: userId },
+                    { blockedId: userId }
+                ]
+            },
+            select: { blockerId: true, blockedId: true }
+        })
+    ]);
 
     const followingIds = userFollowing.map(follow => follow.followingId);
-
-    const blockedByUser = await prisma.block.findMany({
-        where: {
-            blockerId: userId
-        },
-        select: { blockerId: true, blockedId: true }
-    });
-
-    const blockedByOthers = await prisma.block.findMany({
-        where: {
-            blockedId: userId
-        },
-        select: { blockerId: true, blockedId: true }
-    });
-
-    const blockIds = new Set([
-        ...blockedByUser.map(block => block.blockedId),
-        ...blockedByOthers.map(block => block.blockerId)
-    ]);
+    const blockIds = new Set(
+        blocks.map(block => block.blockerId === userId ? block.blockedId : block.blockerId)
+    );
 
     const stories = await prisma.story.findMany({
         where: {

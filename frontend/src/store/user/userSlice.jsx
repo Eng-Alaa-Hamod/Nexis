@@ -334,7 +334,7 @@ const userSlice = createSlice({
             })
             .addCase(updateUserData.fulfilled, (state, action) => {
                 state.isLoading = false;
-                state.user = action.payload;
+                state.user = { ...(state.user || {}), ...action.payload };
             })
             .addCase(updateUserData.rejected, (state, action) => {
                 state.isLoading = false;
@@ -346,7 +346,7 @@ const userSlice = createSlice({
             })
             .addCase(updateUserCover.fulfilled, (state, action) => {
                 state.isLoading = false;
-                state.user = action.payload;
+                state.user = { ...(state.user || {}), ...action.payload };
             })
             .addCase(updateUserCover.rejected, (state, action) => {
                 state.isLoading = false;
@@ -358,7 +358,7 @@ const userSlice = createSlice({
             })
             .addCase(updatePrivacy.fulfilled, (state, action) => {
                 state.isLoading = false;
-                state.user = action.payload;
+                state.user = { ...(state.user || {}), ...action.payload };
             })
             .addCase(updatePrivacy.rejected, (state, action) => {
                 state.isLoading = false;

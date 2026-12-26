@@ -51,6 +51,10 @@ export default function CommentItem({
         onCommentCountChange(1);
         setReplyText("");
         setIsReplying(false);
+        setAreRepliesOpen(true);
+        if (!replyState) {
+          dispatch(getCommentReplies({ commentId: comment.id, page: 1 }));
+        }
       })
       .catch((message) => setActionError(message));
   };

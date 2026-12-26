@@ -37,6 +37,7 @@ import EmptyState from "@/components/ui/empty-state";
 import InlineAlert from "@/components/ui/inline-alert";
 import PasswordResetFlow from "@/components/auth/PasswordResetFlow.jsx";
 import InfiniteScroll from "react-infinite-scroll-component";
+import { useIsMobile } from "@/hooks/use-mobile";
 
 const getErrorText = (error, fallback) =>
   typeof error === "string"
@@ -58,6 +59,7 @@ const AccountSettings = () => {
     isUnblocking,
     error: blockedUsersError,
   } = useSelector((state) => state.block);
+  const isMobile = useIsMobile();
   const avatarInputRef = useRef(null);
   const coverInputRef = useRef(null);
   const [firstName, setFirstName] = useState(user?.firstName ?? "");
@@ -410,14 +412,16 @@ const AccountSettings = () => {
         </button>
       </section>
 
-      <button
-        type="button"
-        onClick={handleLogout}
-        className="inline-flex h-10 items-center gap-2 rounded-xl border border-destructive/30 px-4 text-sm font-semibold text-destructive transition-colors hover:bg-destructive/5"
-      >
-        <LogOut className="size-4" />
-        Log out
-      </button>
+      {isMobile && (
+        <button
+          type="button"
+          onClick={handleLogout}
+          className="inline-flex h-10 items-center gap-2 rounded-xl border border-destructive/30 px-4 text-sm font-semibold text-destructive transition-colors hover:bg-destructive/5"
+        >
+          <LogOut className="size-4" />
+          Log out
+        </button>
+      )}
 
       <Drawer
         open={isBlockedDrawerOpen}

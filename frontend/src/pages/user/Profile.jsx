@@ -149,6 +149,9 @@ const Profile = () => {
   };
 
   const profile = viewedUser?.id === userId ? viewedUser : null;
+  const isPrivateLocked =
+    !profile &&
+    Boolean(userError && /accepted follower/i.test(userError));
   const fullName = profile
     ? `${profile.firstName} ${profile.secondName}`.trim()
     : "";
@@ -181,12 +184,47 @@ const Profile = () => {
   return (
     <main className="mx-auto w-full px-4 py-6">
       {isUserLoading && !profile && <ProfileHeaderSkeleton />}
-      {userError && (
+      {userError && !isPrivateLocked && (
         <InlineAlert
           message={userError}
           onRetry={() => dispatch(getUserById(userId))}
           className="mb-4"
         />
+      )}
+
+      {isPrivateLocked && (
+        <section className="mb-5 rounded-2xl border bg-card px-5 py-10 text-center">
+          <span className="mx-auto grid size-16 place-items-center rounded-full bg-muted">
+            <Lock className="size-7 text-muted-foreground" aria-hidden="true" />
+          </span>
+          <h1 className="mt-4 text-lg font-bold">This account is private</h1>
+          <p className="mx-auto mt-1 max-w-sm text-sm text-muted-foreground">
+            Follow this account to see their profile and posts.
+          </p>
+          <button
+            type="button"
+            onClick={toggleFollow}
+            disabled={isActionLoading || isBlocking}
+            className={`mt-5 inline-flex h-9 items-center gap-2 rounded-full px-4 text-sm font-semibold transition disabled:cursor-not-allowed disabled:opacity-60 ${
+              followStatus === "NONE"
+                ? "bg-indigo-600 text-white hover:bg-indigo-700"
+                : "border border-slate-300 bg-background text-foreground hover:bg-muted"
+            }`}
+          >
+            {isActionLoading ? (
+              <Spinner className="size-4 shrink-0" />
+            ) : followStatus === "FOLLOWING" ? (
+              <UserCheck className="size-4" />
+            ) : (
+              <UserPlus className="size-4" />
+            )}
+            {followStatus === "FOLLOWING"
+              ? "Following"
+              : followStatus === "REQUESTED"
+                ? "Requested"
+                : "Follow"}
+          </button>
+        </section>
       )}
 
       {profile && (
@@ -381,7 +419,7 @@ const Profile = () => {
           ))}
         </div>
       )}
-      {!isUserPostsLoading && userPostsError && (
+      {!isUserPostsLoading && userPostsError && !isPrivateLocked && (
         <InlineAlert
           message={userPostsError}
           onRetry={() =>
@@ -395,7 +433,7 @@ const Profile = () => {
           className="my-4"
         />
       )}
-      {!isUserPostsLoading && !userPostsError && userPosts.length === 0 && (
+      {!isUserPostsLoading && !userPostsError && !isPrivateLocked && userPosts.length === 0 && (
         <EmptyState
           title="No posts yet"
           description={

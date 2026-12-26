@@ -8,6 +8,37 @@ import { deleteCloudinaryMedia } from "../utils/deleteMedia.js";
 
 const selectAuthor = { id: true, username: true, firstName: true, secondName: true, avatarUrl: true }
 
+const selectPost = (userId, { includePrivateAuthor = false } = {}) => ({
+    id: true,
+    title: true,
+    content: true,
+    imageUrl: true,
+    videoUrl: true,
+    imageUrls: true,
+    videoUrls: true,
+    authorId: true,
+    createdAt: true,
+    updatedAt: true,
+    author: {
+        select: includePrivateAuthor ? { ...selectAuthor, isPrivate: true } : selectAuthor
+    },
+    _count: {
+        select: { likes: true, comments: true }
+    },
+    likes: {
+        where: { userId },
+        select: { id: true }
+    }
+});
+
+const rankPosts = (posts) => posts
+    .map(({ likes, ...post }) => ({ ...post, isLiked: likes.length > 0 }))
+    .sort((a, b) => {
+        const aScore = a._count.likes * 2 + a._count.comments * 3;
+        const bScore = b._count.likes * 2 + b._count.comments * 3;
+        return bScore - aScore;
+    });
+
 const checkPostAccess = async (post, userId, action) => {
     if (post.authorId !== userId && await isBlocked(prisma, userId, post.authorId)) {
         return `You cannot ${action} this post`;
@@ -65,57 +96,40 @@ const feed = asyncWrapper(async (req, res, next) => {
     const userId = req.user.id;
     const limit = 3;
 
-    const userFollowing = await prisma.follow.findMany({
-        where: {
-            followerId: userId,
-            status: ACCEPTED,
-        },
-        select: { followingId: true }
-    });
-
-    const followingIds = userFollowing.map(follow => follow.followingId);
-
-    const blockedByUser = await prisma.block.findMany({
-        where: {
-            blockerId: userId
-        },
-        select: { blockerId: true, blockedId: true }
-    });
-
-    const blockedByOthers = await prisma.block.findMany({
-        where: {
-            blockedId: userId
-        },
-        select: { blockerId: true, blockedId: true }
-    });
-
-    const blockIds = new Set([
-        ...blockedByUser.map(block => block.blockedId),
-        ...blockedByOthers.map(block => block.blockerId)
+    const [userFollowing, blocks] = await Promise.all([
+        prisma.follow.findMany({
+            where: {
+                followerId: userId,
+                status: ACCEPTED,
+            },
+            select: { followingId: true }
+        }),
+        prisma.block.findMany({
+            where: {
+                OR: [
+                    { blockerId: userId },
+                    { blockedId: userId }
+                ]
+            },
+            select: { blockerId: true, blockedId: true }
+        })
     ]);
 
-
+    const followingIds = userFollowing.map(follow => follow.followingId);
+    const blockIds = new Set(
+        blocks.map(block => block.blockerId === userId ? block.blockedId : block.blockerId)
+    );
+    const excludedIds = Array.from(blockIds);
 
     const posts = await prisma.post.findMany({
         where: {
             AND: [
                 { authorId: { in: followingIds } },
-                { authorId: { notIn: Array.from(blockIds) } },
+                { authorId: { notIn: excludedIds } },
                 { feedDeliveries: { none: { userId } } }
             ],
         },
-        include: {
-            author: {
-                select: selectAuthor
-            },
-            _count: {
-                select: { likes: true, comments: true }
-            },
-            likes: {
-                where: { userId },
-                select: { id: true }
-            }
-        },
+        select: selectPost(userId),
         orderBy: { createdAt: 'desc' },
         take: limit
     });
@@ -129,47 +143,24 @@ const feed = asyncWrapper(async (req, res, next) => {
         });
     }
 
-    let rankedPosts = posts
-        .map(({ likes, ...post }) => ({ ...post, isLiked: likes.length > 0 }))
-        .sort((a, b) => {
-            const aLikes = a._count.likes * 2 + a._count.comments * 3;
-            const bLikes = b._count.likes * 2 + b._count.comments * 3;
-            return bLikes - aLikes;
-        });
+    let rankedPosts = rankPosts(posts);
 
     if (!rankedPosts.length) {
-            const bestPublicPosts = await prisma.post.findMany({
+        const bestPublicPosts = await prisma.post.findMany({
             where: {
                 AND: [
                     { author: { isPrivate: false } },
-                    { authorId: { notIn: Array.from(blockIds) } },
+                    { authorId: { notIn: excludedIds } },
                     { feedDeliveries: { none: { userId } } }
                 ],
             },
-                include: {
-                    author: {
-                        select: selectAuthor
-                    },
-                _count: {
-                    select: { likes: true, comments: true }
-                    },
-                    likes: {
-                        where: { userId },
-                        select: { id: true }
-                }
-            },
-                orderBy: { createdAt: "desc" },
-                take: limit
+            select: selectPost(userId),
+            orderBy: { createdAt: "desc" },
+            take: limit
         });
 
-            hasMore = bestPublicPosts.length === limit;
-            rankedPosts = bestPublicPosts
-                .map(({ likes, ...post }) => ({ ...post, isLiked: likes.length > 0 }))
-            .sort((a, b) => {
-                    const aScore = a._count.likes * 2 + a._count.comments * 3;
-                    const bScore = b._count.likes * 2 + b._count.comments * 3;
-                    return bScore - aScore;
-            });
+        hasMore = bestPublicPosts.length === limit;
+        rankedPosts = rankPosts(bestPublicPosts);
 
         if (rankedPosts.length) {
             await prisma.feedDelivery.createMany({
@@ -179,6 +170,27 @@ const feed = asyncWrapper(async (req, res, next) => {
         }
     }
 
+    if (!rankedPosts.length) {
+        const recentPosts = await prisma.post.findMany({
+            where: {
+                AND: [
+                    { authorId: { notIn: excludedIds } },
+                    {
+                        OR: [
+                            { authorId: { in: [...followingIds, userId] } },
+                            { author: { isPrivate: false } }
+                        ]
+                    }
+                ],
+            },
+            select: selectPost(userId),
+            orderBy: { createdAt: "desc" },
+            take: limit
+        });
+
+        hasMore = recentPosts.length === limit;
+        rankedPosts = rankPosts(recentPosts);
+    }
 
     res.status(200).json({ status: SUCCESS, data: { rankedPosts, hasMore } });
 });
@@ -221,18 +233,7 @@ const getUserPosts = asyncWrapper(async (req, res, next) => {
     const [posts, total] = await Promise.all([
         prisma.post.findMany({
             where: { authorId: userId },
-            include: {
-                author: {
-                    select: selectAuthor
-                },
-                _count: {
-                    select: { likes: true, comments: true }
-                },
-                likes: {
-                    where: { userId: viewerId },
-                    select: { id: true }
-                }
-            },
+            select: selectPost(viewerId),
             orderBy: { createdAt: "desc" },
             take: limit + 1,
             skip: (page - 1) * limit
@@ -261,18 +262,7 @@ const getPostById = asyncWrapper(async (req, res, next) => {
 
     const post = await prisma.post.findUnique({
         where: { id },
-        include: {
-            author: {
-                select: { ...selectAuthor, isPrivate: true }
-            },
-            _count: {
-                select: { likes: true, comments: true }
-            },
-            likes: {
-                where: { userId },
-                select: { id: true }
-            }
-        }
+        select: selectPost(userId, { includePrivateAuthor: true })
     });
 
     if (!post) {

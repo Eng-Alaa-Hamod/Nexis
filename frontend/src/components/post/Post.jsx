@@ -219,6 +219,11 @@ export default function Post({ post, canEdit = false }) {
       </header>
       <div className="p-4">
         <div className="mt-2 text-sm leading-6">
+          {post.title && (
+            <h2 className="mb-1 text-base font-semibold leading-snug">
+              {post.title}
+            </h2>
+          )}
           {post.content && <p className="whitespace-pre-wrap">{post.content}</p>}
         </div>
       </div>

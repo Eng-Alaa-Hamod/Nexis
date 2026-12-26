@@ -110,7 +110,7 @@ function AppSidebar() {
         </SidebarFooter>
       </Sidebar>
 
-      <SidebarInset className="min-h-svh bg-slate-50">
+      <SidebarInset className="min-h-svh min-w-0 bg-slate-50">
         {/* <header className="sticky top-0 z-10 flex h-14 items-center gap-3 border-b border-indigo-100 bg-white/90 px-4 backdrop-blur">
           <SidebarTrigger className="text-indigo-700 hover:bg-indigo-50" />
           

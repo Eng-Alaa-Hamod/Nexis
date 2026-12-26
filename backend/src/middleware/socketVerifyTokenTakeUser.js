@@ -16,7 +16,7 @@ export const socketVerifyTokenTakeUser = async (socket, next) => {
 
         const user = await prisma.user.findUnique({
             where: { id: payload.id },
-            select: { id: true, username: true },
+            select: { id: true, username: true, firstName: true, secondName: true, avatarUrl: true },
         });
 
         if (!user) {

@@ -239,14 +239,15 @@ const forgotPassword = asyncWrapper(async (req, res, next) => {
         const OTP = randomInt(100000, 1000000).toString();
         const verificationCode = await bcrypt.hash(OTP, 10);
         const verificationCodeExpiresAt = new Date(Date.now() + 10 * 60 * 1000);
-        const emailResult = await sendPasswordResetEmail(email, OTP);
 
-        if (emailResult.success) {
-            await prisma.user.update({
-                where: { id: user.id },
-                data: { verificationCode, verificationCodeExpiresAt }
-            });
-        }
+        await prisma.user.update({
+            where: { id: user.id },
+            data: { verificationCode, verificationCodeExpiresAt }
+        });
+
+        sendPasswordResetEmail(email, OTP).catch((error) => {
+            console.error("Password reset email sending failed:", error);
+        });
     }
 
     res.status(200).json({
@@ -384,18 +385,22 @@ const login = asyncWrapper(async (req, res, next) => {
 const getUserData = asyncWrapper(async (req, res, next) => {
     const id = req.params.id;
     const sercherId = req.user.id;
+    const isOtherUser = sercherId !== id;
 
-    const user = await prisma.user.findUnique({
-        where: { id },
-        select: userSelect
-    });
+    const [user, blocked] = await Promise.all([
+        prisma.user.findUnique({
+            where: { id },
+            select: userSelect
+        }),
+        isOtherUser ? isBlocked(prisma, sercherId, id) : Promise.resolve(false)
+    ]);
 
     if (!user) {
         return next(AppError("User not found", 404, FAIL));
     }
 
-    if (sercherId !== id) {
-        if (await isBlocked(prisma, sercherId, id)) {
+    if (isOtherUser) {
+        if (blocked) {
             return next(AppError("You cannot view this profile", 403, FAIL));
         }
 
