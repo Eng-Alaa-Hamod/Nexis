@@ -192,6 +192,10 @@ Import the collection and the environment, set your `email` and `password`, and 
 | `npm run preview` | Preview the production build locally. |
 | `npm run lint` | Run ESLint. |
 
+## AI-Assisted Work
+
+AI was directed to implement chat message encryption and a password reset feature. The goal was to build general knowledge in steering AI for fast execution and clear understanding.
+
 ## Known Limitations / Trade-offs
 
 - **Token storage**: `redux-persist` saves the `user` slice, including the JWT, in `localStorage`. The token is valid for 1 week and there is no refresh token. JavaScript can read it, so an XSS bug can expose it. An httpOnly cookie with refresh rotation is a safer production choice.
