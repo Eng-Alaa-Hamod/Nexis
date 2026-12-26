@@ -11,6 +11,7 @@ import { Button } from '../../components/ui/button.tsx'
 import { Input } from '../../components/ui/input.tsx'
 import { Label } from '../../components/ui/label.tsx'
 import Spinner from '../../components/spinner/spinner.jsx'
+import PasswordResetFlow from '../../components/auth/PasswordResetFlow.jsx'
 import { loginSchema } from '../../schema/user.schema.jsx'
 import { clearUserError, login as loginUser } from '../../store/user/userSlice.jsx'
 
@@ -18,6 +19,8 @@ const Login = () => {
   const dispatch = useDispatch()
   const navigate = useNavigate()
   const [submitError, setSubmitError] = useState('')
+  const [showReset, setShowReset] = useState(false)
+  const savedEmail = localStorage.getItem('nexis:lastEmail') || ''
   const { isLoading, error } = useSelector((state) => state.user)
   const {
     register,
@@ -26,7 +29,7 @@ const Login = () => {
   } = useForm({
     resolver: zodResolver(loginSchema),
     mode: 'onChange',
-    defaultValues: { email: '', password: '' },
+    defaultValues: { email: savedEmail, password: '' },
   })
 
   useEffect(() => {
@@ -39,6 +42,7 @@ const Login = () => {
     dispatch(loginUser(data))
       .unwrap()
       .then(() => {
+        localStorage.setItem('nexis:lastEmail', data.email.trim())
         toast.success('Logged in successfully.')
         navigate('/feed', { replace: true })
       })
@@ -57,7 +61,13 @@ const Login = () => {
 
   return (
     <AuthLayout>
-
+      {showReset ? (
+        <PasswordResetFlow
+          initialEmail={savedEmail}
+          onCancel={() => setShowReset(false)}
+        />
+      ) : (
+        <>
       <div className="mb-6 text-center">
         <h2 className="text-2xl font-semibold text-slate-900">Welcome back</h2>
         <p className="mt-2 text-sm text-slate-700">Log in to continue to Nexis.</p>
@@ -84,7 +94,16 @@ const Login = () => {
         </div>
 
         <div className="space-y-2">
-          <Label htmlFor="loginPassword" className="text-slate-800">Password</Label>
+          <div className="flex items-center justify-between">
+            <Label htmlFor="loginPassword" className="text-slate-800">Password</Label>
+            <button
+              type="button"
+              onClick={() => setShowReset(true)}
+              className="text-sm font-semibold text-indigo-700 hover:text-violet-700"
+            >
+              Forgot password?
+            </button>
+          </div>
           <Input
             {...register('password')}
             id="loginPassword"
@@ -120,7 +139,8 @@ const Login = () => {
           Create an account
         </Link>
       </p>
-      
+        </>
+      )}
     </AuthLayout>
   )
 }

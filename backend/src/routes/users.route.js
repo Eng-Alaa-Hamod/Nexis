@@ -6,14 +6,17 @@ import { verifyToken } from '../middleware/verifyToken.js';
 import { validate } from '../middleware/validate.js';
 import { FAIL } from '../utils/HttpStatusText.js';
 import {
+    forgotPasswordSchema,
     getUserDataSchema,
     loginSchema,
+    resetPasswordSchema,
     registerSchema,
     resendVerificationSchema,
     searchUsersSchema,
     updatePrivacySchema,
     updateUserDataSchema,
-    verifyAccountSchema
+    verifyAccountSchema,
+    verifyResetOtpSchema
 } from '../schema/users.schema.js';
 
 const router = express.Router();
@@ -35,6 +38,15 @@ router.route('/verify-account')
 
 router.route('/resend-verification')
     .post(authLimiter, validate(resendVerificationSchema), usersController.resendVerification)
+
+router.route('/forgot-password')
+    .post(authLimiter, validate(forgotPasswordSchema), usersController.forgotPassword)
+
+router.route('/verify-reset-otp')
+    .post(authLimiter, validate(verifyResetOtpSchema), usersController.verifyResetOtp)
+
+router.route('/reset-password')
+    .post(authLimiter, validate(resetPasswordSchema), usersController.resetPassword)
 
 router.route('/login')
     .post(authLimiter, validate(loginSchema), usersController.login)

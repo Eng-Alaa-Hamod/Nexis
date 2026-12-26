@@ -39,6 +39,34 @@ const sendVerificationEmail = async (to, code) => {
     }
 };
 
+const sendPasswordResetEmail = async (to, code) => {
+    try {
+        const mailOptions = {
+            from: {
+                name: "Nexis",
+                address: process.env.EMAIL_USER,
+            },
+            to,
+            subject: 'Password Reset Code',
+            html: `
+                <div style="font-family: Arial, sans-serif; padding: 20px;">
+                    <h2>Reset your password</h2>
+                    <p>Your password reset code is:</p>
+                    <h1 style="color: #4F46E5; letter-spacing: 3px; background: #F3F4F6; padding: 10px; display: inline-block; border-radius: 5px;">${code}</h1>
+                    <p>This code is valid for 10 minutes. If you did not request a password reset, you can ignore this email.</p>
+                </div>
+            `,
+        };
+
+        await transporter.sendMail(mailOptions);
+        return { success: true };
+    } catch (error) {
+        console.error('Password reset email sending failed:', error);
+        return { success: false, error };
+    }
+};
+
 export {
-    sendVerificationEmail
+    sendVerificationEmail,
+    sendPasswordResetEmail
 };

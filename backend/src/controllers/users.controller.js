@@ -1,4 +1,5 @@
 import bcrypt from "bcrypt";
+import jwt from "jsonwebtoken";
 import { randomInt } from "node:crypto";
 import prisma from "../utils/prisma.js";
 import { asyncWrapper } from "../middleware/asyncWrapper.js";
@@ -7,11 +8,22 @@ import { ERROR, FAIL, SUCCESS } from "../utils/HttpStatusText.js";
 import { generateJWT } from "../utils/generateJWT.js";
 import { ACCEPTED } from "../utils/followStatus.js";
 import { isBlocked } from "../utils/isBlocked.js";
-import { sendVerificationEmail } from "../utils/sendMail.js";
+import { sendVerificationEmail, sendPasswordResetEmail } from "../utils/sendMail.js";
 import { deleteCloudinaryMedia } from "../utils/deleteMedia.js";
 
 const resendVerificationCooldowns = new Map();
 const RESEND_COOLDOWN_MS = 60 * 1000;
+
+const startResendCooldown = (email) => {
+    const expiresAt = Date.now() + RESEND_COOLDOWN_MS;
+    resendVerificationCooldowns.set(email, expiresAt);
+    const cleanup = setTimeout(() => {
+        if (resendVerificationCooldowns.get(email) === expiresAt) {
+            resendVerificationCooldowns.delete(email);
+        }
+    }, RESEND_COOLDOWN_MS);
+    cleanup.unref();
+};
 
 const userSelect = {
     id: true,
@@ -200,18 +212,124 @@ const resendVerification = asyncWrapper(async (req, res, next) => {
         data: { verificationCode: OTP, verificationCodeExpiresAt }
     });
 
-    const expiresAt = Date.now() + RESEND_COOLDOWN_MS;
-    resendVerificationCooldowns.set(email, expiresAt);
-    const cleanup = setTimeout(() => {
-        if (resendVerificationCooldowns.get(email) === expiresAt) {
-            resendVerificationCooldowns.delete(email);
-        }
-    }, RESEND_COOLDOWN_MS);
-    cleanup.unref();
+    startResendCooldown(email);
 
     res.status(200).json({
         status: SUCCESS,
         message: "Verification code sent successfully"
+    });
+});
+
+const forgotPassword = asyncWrapper(async (req, res, next) => {
+    const { email } = req.body;
+    const cooldownUntil = resendVerificationCooldowns.get(email);
+
+    if (cooldownUntil && cooldownUntil > Date.now()) {
+        return next(AppError("Please wait 60 seconds before requesting a new code", 429, FAIL));
+    }
+
+    startResendCooldown(email);
+
+    const user = await prisma.user.findUnique({
+        where: { email },
+        select: { id: true }
+    });
+
+    if (user) {
+        const OTP = randomInt(100000, 1000000).toString();
+        const verificationCode = await bcrypt.hash(OTP, 10);
+        const verificationCodeExpiresAt = new Date(Date.now() + 10 * 60 * 1000);
+        const emailResult = await sendPasswordResetEmail(email, OTP);
+
+        if (emailResult.success) {
+            await prisma.user.update({
+                where: { id: user.id },
+                data: { verificationCode, verificationCodeExpiresAt }
+            });
+        }
+    }
+
+    res.status(200).json({
+        status: SUCCESS,
+        message: "If an account exists for this email, a reset code has been sent"
+    });
+});
+
+const verifyResetOtp = asyncWrapper(async (req, res, next) => {
+    const { email, otp } = req.body;
+
+    const user = await prisma.user.findUnique({
+        where: { email },
+        select: {
+            id: true,
+            passwordHash: true,
+            verificationCode: true,
+            verificationCodeExpiresAt: true
+        }
+    });
+
+    if (!user || !user.verificationCode || !user.verificationCodeExpiresAt || user.verificationCodeExpiresAt <= new Date()) {
+        return next(AppError("Invalid or expired reset code", 400, FAIL));
+    }
+
+    if (!(await bcrypt.compare(String(otp), user.verificationCode))) {
+        return next(AppError("Invalid or expired reset code", 400, FAIL));
+    }
+
+    await prisma.user.update({
+        where: { id: user.id },
+        data: { verificationCode: null, verificationCodeExpiresAt: null }
+    });
+
+    const resetToken = jwt.sign(
+        {
+            id: user.id,
+            purpose: "password_reset"
+        },
+        process.env.JWT_SECRET_KEY,
+        { expiresIn: "10m" }
+    );
+
+    res.status(200).json({ status: SUCCESS, data: { resetToken } });
+});
+
+const resetPassword = asyncWrapper(async (req, res, next) => {
+    const { resetToken, newPassword } = req.body;
+    let decoded;
+
+    try {
+        decoded = jwt.verify(resetToken, process.env.JWT_SECRET_KEY);
+    } catch {
+        return next(AppError("Invalid or expired reset token", 400, FAIL));
+    }
+
+    if (decoded.purpose !== "password_reset" || !decoded.id) {
+        return next(AppError("Invalid or expired reset token", 400, FAIL));
+    }
+
+    const user = await prisma.user.findUnique({
+        where: { id: decoded.id },
+        select: { id: true }
+    });
+
+    if (!user) {
+        return next(AppError("Invalid or expired reset token", 400, FAIL));
+    }
+
+    const passwordHash = await bcrypt.hash(newPassword, 10);
+
+    await prisma.user.update({
+        where: { id: user.id },
+        data: {
+            passwordHash,
+            verificationCode: null,
+            verificationCodeExpiresAt: null
+        }
+    });
+
+    res.status(200).json({
+        status: SUCCESS,
+        message: "Password reset successfully"
     });
 });
 
@@ -444,6 +562,9 @@ export {
     register,
     verifyAccount,
     resendVerification,
+    forgotPassword,
+    verifyResetOtp,
+    resetPassword,
     login,
     getUserData,
     updatedUserData,

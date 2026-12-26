@@ -6,6 +6,7 @@ import { toast } from "react-toastify";
 import {
   Camera,
   ImageUp,
+  KeyRound,
   LogOut,
   Settings,
   Shield,
@@ -34,6 +35,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { SkeletonText } from "@/components/ui/skeleton-text";
 import EmptyState from "@/components/ui/empty-state";
 import InlineAlert from "@/components/ui/inline-alert";
+import PasswordResetFlow from "@/components/auth/PasswordResetFlow.jsx";
 import InfiniteScroll from "react-infinite-scroll-component";
 
 const getErrorText = (error, fallback) =>
@@ -367,6 +369,26 @@ const AccountSettings = () => {
             {privacyFeedback}
           </p>
         )}
+      </section>
+
+      <section className="rounded-2xl border bg-card p-5">
+        <div className="flex items-start gap-3">
+          <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-indigo-50 text-indigo-700">
+            <KeyRound className="size-5" />
+          </span>
+          <div className="min-w-0 flex-1">
+            <h2 className="font-semibold">Change password</h2>
+            <p className="mt-1 text-sm text-muted-foreground">
+              Update your password with a 6-digit code sent to your email.
+            </p>
+          </div>
+        </div>
+        <div className="mt-5">
+          <PasswordResetFlow
+            initialEmail={user?.email || ""}
+            onSuccess={() => {}}
+          />
+        </div>
       </section>
 
       <section className="flex flex-col gap-4 rounded-2xl border bg-card p-5 sm:flex-row sm:items-center">

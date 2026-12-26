@@ -19,6 +19,20 @@ export const loginSchema = z.object({
     password: z.string().min(8, "Please 8 char at least"),
 });
 
+export const forgotPasswordSchema = z.object({
+    email: z.string().email("Invalid email address"),
+});
+
+export const resetPasswordSchema = z
+    .object({
+        newPassword: z.string().min(8, "Please 8 char at least"),
+        confirmPassword: z.string().min(8, "Please 8 char at least"),
+    })
+    .refine((data) => data.newPassword === data.confirmPassword, {
+        message: "Your passwords are not identical",
+        path: ["confirmPassword"],
+    });
+
 export const SignUpSchema = z
     .object({
         username: z.string()

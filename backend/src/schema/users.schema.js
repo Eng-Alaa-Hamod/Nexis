@@ -39,6 +39,27 @@ export const resendVerificationSchema = z.object({
     body: z.object({ email })
 });
 
+export const forgotPasswordSchema = z.object({
+    body: z.object({ email })
+});
+
+export const verifyResetOtpSchema = z.object({
+    body: z.object({
+        email,
+        otp: z.string({ error: "Reset code is required" })
+            .regex(/^\d{6}$/, { error: "Reset code must contain exactly 6 digits" })
+    })
+});
+
+export const resetPasswordSchema = z.object({
+    body: z.object({
+        resetToken: z.string({ error: "Reset token is required" })
+            .min(1, { error: "Reset token is required" }),
+        newPassword: z.string({ error: "Password is required" })
+            .min(8, { error: "Password must be at least 8 characters" })
+    })
+});
+
 export const loginSchema = z.object({
     body: z.object({
         email,

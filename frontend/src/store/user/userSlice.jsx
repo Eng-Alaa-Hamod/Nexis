@@ -67,6 +67,42 @@ export const resendVerification = createAsyncThunk(
     }
 );
 
+export const forgotPassword = createAsyncThunk(
+    "user/forgotPassword",
+    async (email, { rejectWithValue }) => {
+        try {
+            const res = await axios.post(`${API_URL}/api/users/forgot-password`, { email });
+            return res.data.message;
+        } catch (error) {
+            return rejectWithValue(getErrorMessage(error, "Failed to request password reset code"));
+        }
+    }
+);
+
+export const verifyResetOtp = createAsyncThunk(
+    "user/verifyResetOtp",
+    async ({ email, otp }, { rejectWithValue }) => {
+        try {
+            const res = await axios.post(`${API_URL}/api/users/verify-reset-otp`, { email, otp });
+            return res.data.data.resetToken;
+        } catch (error) {
+            return rejectWithValue(getErrorMessage(error, "Failed to verify reset code"));
+        }
+    }
+);
+
+export const resetPassword = createAsyncThunk(
+    "user/resetPassword",
+    async ({ resetToken, newPassword }, { rejectWithValue }) => {
+        try {
+            const res = await axios.post(`${API_URL}/api/users/reset-password`, { resetToken, newPassword });
+            return res.data.message;
+        } catch (error) {
+            return rejectWithValue(getErrorMessage(error, "Failed to reset password"));
+        }
+    }
+);
+
 export const getUserById = createAsyncThunk(
     "user/getUserById",
     async (id, { getState, rejectWithValue }) => {
@@ -244,6 +280,39 @@ const userSlice = createSlice({
                 state.isLoading = false;
             })
             .addCase(resendVerification.rejected, (state, action) => {
+                state.isLoading = false;
+                state.error = action.payload;
+            })
+            .addCase(forgotPassword.pending, (state) => {
+                state.isLoading = true;
+                state.error = null;
+            })
+            .addCase(forgotPassword.fulfilled, (state) => {
+                state.isLoading = false;
+            })
+            .addCase(forgotPassword.rejected, (state, action) => {
+                state.isLoading = false;
+                state.error = action.payload;
+            })
+            .addCase(verifyResetOtp.pending, (state) => {
+                state.isLoading = true;
+                state.error = null;
+            })
+            .addCase(verifyResetOtp.fulfilled, (state) => {
+                state.isLoading = false;
+            })
+            .addCase(verifyResetOtp.rejected, (state, action) => {
+                state.isLoading = false;
+                state.error = action.payload;
+            })
+            .addCase(resetPassword.pending, (state) => {
+                state.isLoading = true;
+                state.error = null;
+            })
+            .addCase(resetPassword.fulfilled, (state) => {
+                state.isLoading = false;
+            })
+            .addCase(resetPassword.rejected, (state, action) => {
                 state.isLoading = false;
                 state.error = action.payload;
             })
