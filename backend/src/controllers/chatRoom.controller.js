@@ -220,6 +220,12 @@ const createRoom = asyncWrapper(async (req, res, next) => {
         const existing = await prisma.chatRoom.findFirst({
             where: {
                 isGroup: false,
+                chatRoomMembers: {
+                    none: {
+                        status: ACCEPTED,
+                        userId: { notIn: uniqueIds },
+                    },
+                },
                 AND: uniqueIds.map((id) => ({
                     chatRoomMembers: {
                         some: {

@@ -67,6 +67,7 @@ const ChatList = ({ onSelectRoom, onOpenCreate }) => {
         }
     };
 
+    const seenDirectRooms = new Set();
     const roomsList = [...rooms]
         .filter((room) => {
             const title = getRoomTitle(room, user?.id);
@@ -78,7 +79,19 @@ const ChatList = ({ onSelectRoom, onOpenCreate }) => {
             (first, second) =>
                 new Date(second.updatedAt || 0).getTime() -
                 new Date(first.updatedAt || 0).getTime(),
-        );
+        )
+        .filter((room) => {
+            if (room.isGroup) return true;
+            const memberIds = (room.chatRoomMembers || [])
+                .map((member) => member.userId)
+                .filter(Boolean)
+                .sort();
+            if (memberIds.length !== 2) return true;
+            const pairKey = memberIds.join(":");
+            if (seenDirectRooms.has(pairKey)) return false;
+            seenDirectRooms.add(pairKey);
+            return true;
+        });
 
     const handlePublicSearch = (event) => {
         event.preventDefault();
