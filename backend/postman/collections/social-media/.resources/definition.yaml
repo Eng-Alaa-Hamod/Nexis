@@ -1,7 +1,0 @@
-$kind: collection
-name: social-media
-auth:
-  type: bearer
-  credentials:
-    - key: token
-      value: '{{token}}'

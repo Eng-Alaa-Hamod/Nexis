@@ -5,6 +5,15 @@ import { cleanupExpiredChatMessages } from "./utils/cleanupExpiredChatMessages.j
 
 const PORT = process.env.PORT || 5000;
 
+process.on("unhandledRejection", (reason) => {
+  console.error("Unhandled promise rejection:", reason);
+});
+
+process.on("uncaughtException", (error) => {
+  console.error("Uncaught exception:", error);
+  process.exit(1);
+});
+
 server.listen(PORT, () => {
   console.log(`Server is running on port ${PORT}`);
 

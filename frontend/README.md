@@ -1,19 +1,41 @@
-# React + Vite
+# Nexis Frontend
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+React 19 single-page app for [Nexis](../README.md). It handles auth, feed, posts, stories, profiles, chat, and calls. See the [root README](../README.md) for full project setup, architecture, environment variables, and limitations.
 
-Currently, two official plugins are available:
+## Stack
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+| Area | Packages |
+| --- | --- |
+| UI | React 19.3, Vite 8.4, Tailwind CSS 4.3, React Router 7.18, shadcn / Base UI, lucide-react, framer-motion |
+| State | Redux Toolkit 2.16, React Redux 9.3, redux-persist 6 |
+| Forms and validation | React Hook Form 7.93, Zod 4.6 |
+| Network | Axios 1.22, socket.io-client 4.8 |
+| Chat and calls | LiveKit components 2.9, LiveKit client 2.26, libsodium-wrappers 0.9 |
+| Other | react-photo-view, date-fns, react-toastify, react-share |
 
-## React Compiler
+## Scripts
 
-The React Compiler is enabled on this template. See [this documentation](https://react.dev/learn/react-compiler) for more information.
+Run these commands from `frontend/`.
 
-Note: This will impact Vite dev & build performances.
-You can also try [the experimental native React Compiler support in plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react/README.md#rust-react-compiler) by using `compiler: true` in the plugin options instead of using the Babel plugin.
+| Command | Description |
+| --- | --- |
+| `npm run dev` | Start the Vite dev server on `http://localhost:5173`. |
+| `npm run build` | Build the production bundle into `dist/`. |
+| `npm run preview` | Preview the production build locally. |
+| `npm run lint` | Run ESLint. |
 
-## Expanding the ESLint configuration
+## Environment Variables
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+Copy `.env.example` to `.env`, then set the values.
+
+| Variable | Description |
+| --- | --- |
+| `VITE_BACK_END_URL` | Base URL of the backend, for example `http://localhost:5000`. Used for REST requests and Socket.IO. The code falls back to `http://localhost:5000` if it is not set. |
+| `VITE_SOCKET_URL` | Present in `.env.example`. The current code does not read it; Socket.IO uses `VITE_BACK_END_URL`. |
+
+In development, the backend CORS allow-list accepts only `http://localhost:5173`. Keep the Vite dev server on that port.
+
+## Notes
+
+- The login token is stored in `localStorage` through `redux-persist`. See the root README for the trade-off.
+- Chat has a libsodium crypto helper and reads a room key from `sessionStorage` (`nexis:roomkey:<roomId>`), but no key setup exists yet. Messages are stored as plaintext. See [Known Limitations](../README.md#known-limitations--trade-offs).

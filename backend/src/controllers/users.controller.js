@@ -10,6 +10,9 @@ import { isBlocked } from "../utils/isBlocked.js";
 import { sendVerificationEmail } from "../utils/sendMail.js";
 import { deleteCloudinaryMedia } from "../utils/deleteMedia.js";
 
+const resendVerificationCooldowns = new Map();
+const RESEND_COOLDOWN_MS = 60 * 1000;
+
 const userSelect = {
     id: true,
     username: true,
@@ -165,6 +168,12 @@ const verifyAccount = asyncWrapper(async (req, res, next) => {
 
 const resendVerification = asyncWrapper(async (req, res, next) => {
     const { email } = req.body;
+    const cooldownUntil = resendVerificationCooldowns.get(email);
+
+    if (cooldownUntil && cooldownUntil > Date.now()) {
+        return next(AppError("Please wait 60 seconds before requesting a new verification code", 429, FAIL));
+    }
+
     const user = await prisma.user.findUnique({
         where: { email },
         select: { id: true, isVerified: true }
@@ -190,6 +199,15 @@ const resendVerification = asyncWrapper(async (req, res, next) => {
         where: { id: user.id },
         data: { verificationCode: OTP, verificationCodeExpiresAt }
     });
+
+    const expiresAt = Date.now() + RESEND_COOLDOWN_MS;
+    resendVerificationCooldowns.set(email, expiresAt);
+    const cleanup = setTimeout(() => {
+        if (resendVerificationCooldowns.get(email) === expiresAt) {
+            resendVerificationCooldowns.delete(email);
+        }
+    }, RESEND_COOLDOWN_MS);
+    cleanup.unref();
 
     res.status(200).json({
         status: SUCCESS,

@@ -12,7 +12,7 @@ A REST API for a social media application, built with Node.js, Express, Prisma, 
 - Follow requests for private accounts
 - Blocking and access checks for private content
 - Media storage with Cloudinary
-- Postman collection and environment files under `postman/`
+- Postman collection and environment files under `src/postman/`
 
 ## Requirements
 
@@ -97,7 +97,7 @@ Media endpoints use `multipart/form-data`. Image and video uploads are separate 
 
 ## Postman
 
-The Postman assets are in `postman/collections/social-media/`. The sample environment at `postman/environments/social-media.environment.yaml` uses `http://localhost:5000` as its `base_url`. Authenticated requests use a bearer token; the verification request can save the returned token to the environment.
+The Postman assets are in `src/postman/collections/Social Media API/`. The sample environment at `src/postman/environments/Social Media Local.environment.yaml` uses `http://localhost:5000` as its `base_url`. Authenticated requests use a bearer token; the verification request can save the returned token to the environment.
 
 ## Available Scripts
 
