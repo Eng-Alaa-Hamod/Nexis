@@ -43,7 +43,6 @@ PostgreSQL    Cloudinary    LiveKit (calls)
 | Forms and validation | React Hook Form, Zod | 7.93, 4.6 |
 | Network | Axios, socket.io-client | 1.22, 4.8 |
 | Calls (client) | LiveKit components, LiveKit client | 2.9, 2.26 |
-| Chat crypto helper | libsodium-wrappers | 0.9 |
 | Runtime | Node.js | `^20.19` or `>=22.12` |
 | Backend framework | Express | 5.3 |
 | ORM and database | Prisma, PostgreSQL | 7.10 |
@@ -125,6 +124,7 @@ Open `http://localhost:5173`. In development, the backend CORS allow-list accept
 | `LIVEKIT_URL` | For calls | LiveKit websocket URL. |
 | `LIVEKIT_API_KEY` | For calls | LiveKit API key. |
 | `LIVEKIT_API_SECRET` | For calls | LiveKit API secret. |
+| `CHAT_MASTER_KEY` | For chat encryption | 32-byte secret encoded in base64 or hex. Used to derive per-room keys for chat message encryption at rest. Generate it with `node -e "console.log(require('crypto').randomBytes(32).toString('base64'))"`. If it is missing or invalid, the server logs a warning and stores chat messages as plaintext. |
 
 Do not commit `.env`. The tracked `.env.example` files are templates only.
 
@@ -166,7 +166,6 @@ Import the collection and the environment, set your `email` and `password`, and 
 └── frontend/
     ├── src/
     │   ├── components/      # UI and chat components
-    │   ├── crypto/          # libsodium message helper
     │   ├── hooks/           # Socket hooks
     │   ├── pages/           # Route pages
     │   ├── store/           # Redux Toolkit slices
@@ -198,7 +197,7 @@ Import the collection and the environment, set your `email` and `password`, and 
 - **Token storage**: `redux-persist` saves the `user` slice, including the JWT, in `localStorage`. The token is valid for 1 week and there is no refresh token. JavaScript can read it, so an XSS bug can expose it. An httpOnly cookie with refresh rotation is a safer production choice.
 - **Single-instance in-memory state**: rate limits (express-rate-limit default store), online presence and socket maps, and the 60-second resend-verification cooldown live in process memory. They reset on restart and do not share state between instances. Running more than one backend instance needs a shared store (for example Redis) or sticky sessions. No Redis is used now.
 - **In-process cleanup**: expired stories and ephemeral messages are cleaned every 15 minutes with no distributed lock. Deletion can lag behind the expiry time by up to 15 minutes. Ephemeral cleanup also processes at most 50 messages per run.
-- **E2EE chat status**: the frontend has a libsodium helper (`frontend/src/crypto/msgCrypto.js`) that encrypts with `crypto_secretbox_easy` and an `enc:s1:` prefix. The chat UI reads a room key from `sessionStorage` at `nexis:roomkey:<roomId>`. However, no code in the repo creates, stores, or exchanges that key. As a result, no message is encrypted today and messages are saved as plaintext. Do not present chat as end-to-end encrypted until key setup and distribution exist.
+- **Chat encryption at rest and E2EE status**: Chat messages use server-side encryption at rest (`AES-256-GCM` with per-room keys derived via `HMAC-SHA256` from `CHAT_MASTER_KEY`). This protects message contents if the database alone is leaked, while remaining server-managed (not zero-knowledge E2EE). The frontend sends and displays plaintext message content, and it has no client-side encryption or key setup.
 - **Postman coverage**: the collection covers the social endpoints only. Chat and calls are not included.
 - **Peer dependency workaround**: `multer-storage-cloudinary@4.0.0` declares a peer dependency of `cloudinary@^1.21.0`, while the project uses `cloudinary@2.7.0` and the v2 import API. The upload code works with the installed versions and is unchanged. `backend/.npmrc` sets `legacy-peer-deps=true` so npm install and CI can install both packages without a peer error.
 - **No automated tests**: the repository has no test script, test framework, or CI workflow. The `backend/tests/` folder is empty.

@@ -6,6 +6,7 @@ import { ACCEPTED, PENDING } from "../utils/chatStatus.js";
 import { FAIL, SUCCESS } from "../utils/HttpStatusText.js";
 import prisma from "../utils/prisma.js";
 import { roomSelect, withRoomAvatar } from "../utils/chatSelect.js";
+import { decryptMessage } from "../utils/messageCrypto.js";
 
 const getRooms = asyncWrapper(async (req, res, next) => {
     const rooms = await prisma.chatRoom.findMany({
@@ -55,7 +56,13 @@ const getRooms = asyncWrapper(async (req, res, next) => {
     res.status(200).json({
         status: SUCCESS,
         message: "Chat rooms fetched successfully",
-        data: rooms.map((room) => withRoomAvatar(room, req.user.id)),
+        data: rooms.map((room) => withRoomAvatar({
+            ...room,
+            messages: room.messages.map((message) => ({
+                ...message,
+                content: decryptMessage(message.content, room.id),
+            })),
+        }, req.user.id)),
     });
 })
 

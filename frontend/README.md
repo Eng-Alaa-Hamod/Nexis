@@ -10,7 +10,7 @@ React 19 single-page app for [Nexis](../README.md). It handles auth, feed, posts
 | State | Redux Toolkit 2.16, React Redux 9.3, redux-persist 6 |
 | Forms and validation | React Hook Form 7.93, Zod 4.6 |
 | Network | Axios 1.22, socket.io-client 4.8 |
-| Chat and calls | LiveKit components 2.9, LiveKit client 2.26, libsodium-wrappers 0.9 |
+| Chat and calls | LiveKit components 2.9, LiveKit client 2.26 |
 | Other | react-photo-view, date-fns, react-toastify, react-share |
 
 ## Scripts
@@ -38,4 +38,4 @@ In development, the backend CORS allow-list accepts only `http://localhost:5173`
 ## Notes
 
 - The login token is stored in `localStorage` through `redux-persist`. See the root README for the trade-off.
-- Chat has a libsodium crypto helper and reads a room key from `sessionStorage` (`nexis:roomkey:<roomId>`), but no key setup exists yet. Messages are stored as plaintext. See [Known Limitations](../README.md#known-limitations--trade-offs).
+- Chat messages are sent and shown as plaintext in the client. The backend encrypts message content at rest with `AES-256-GCM` before saving it and decrypts it before sending it to authorized room members. See [Known Limitations](../README.md#known-limitations--trade-offs).

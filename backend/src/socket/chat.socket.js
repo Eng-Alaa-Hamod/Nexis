@@ -1,5 +1,6 @@
 import prisma from "../utils/prisma.js";
-import { ACCEPTED } from "../utils/chatStatus.js"
+import { ACCEPTED } from "../utils/chatStatus.js";
+import { encryptMessage, decryptMessage } from "../utils/messageCrypto.js";
 
 const onlineSockets = new Map();
 const presenceUpdates = new Map();
@@ -22,6 +23,14 @@ const updatePresence = (userId, isOnline) => {
 const replyError = (callback, message) => {
     callback?.({ ok: false, message })
 }
+
+const decryptMessageFields = (message, roomId) => ({
+    ...message,
+    content: decryptMessage(message.content, roomId),
+    ...(message.replyTo
+        ? { replyTo: { ...message.replyTo, content: decryptMessage(message.replyTo.content, roomId) } }
+        : {}),
+});
 
 const getRoomForUser = (roomId, userId) => {
     return prisma.chatRoom.findFirst({
@@ -117,7 +126,7 @@ export const registerChatSocket = (io) => {
                         senderId: userId,
                         receiverId: room.isGroup ? null : (receiverId || null),
                         chatRoomId: room.id,
-                        content: content?.trim() || null,
+                        content: encryptMessage(content?.trim() || null, room.id),
                         imageUrls,
                         videoUrls,
                         isEphemeral,
@@ -142,7 +151,8 @@ export const registerChatSocket = (io) => {
                     },
                 });
 
-                const sentMessage = clientTempId ? { ...message, clientTempId } : message;
+                const decryptedMessage = decryptMessageFields(message, room.id);
+                const sentMessage = clientTempId ? { ...decryptedMessage, clientTempId } : decryptedMessage;
                 io.to(room.id).emit("message_sent", sentMessage);
                 callback?.({ ok: true, message: sentMessage });
 

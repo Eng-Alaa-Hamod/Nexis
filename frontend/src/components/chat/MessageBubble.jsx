@@ -23,7 +23,6 @@ import {
     getFullName,
 } from "@/components/chat/chatUtils";
 import { getSocket } from "@/utils/socket";
-import { decryptMsg, encryptMsg, initSodium } from "@/crypto/msgCrypto";
 import { openImageViewer } from "@/utils/imageViewer";
 import {
     deleteMessage,
@@ -58,26 +57,9 @@ export default function MessageBubble({
     const [isLiking, setIsLiking] = useState(false);
     const [isRevealed, setIsRevealed] = useState(false);
     const [isInfoOpen, setIsInfoOpen] = useState(false);
-    const [sodiumReady, setSodiumReady] = useState(false);
-    const roomKey = sessionStorage.getItem(`nexis:roomkey:${roomId}`);
 
-    useEffect(() => {
-        initSodium().then(() => setSodiumReady(true));
-    }, []);
-
-    const getPlainText = (text) => {
-        if (!text?.startsWith("enc:s1:")) return text;
-        if (!roomKey) return "Encrypted message";
-        if (!sodiumReady) return "Decrypting...";
-        try {
-            return decryptMsg(text, roomKey);
-        } catch {
-            return "Unable to decrypt this message.";
-        }
-    };
-
-    const displayContent = getPlainText(message.content);
-    const replyContent = getPlainText(replyTarget?.content);
+    const displayContent = message.content;
+    const replyContent = replyTarget?.content;
 
     const isOwn = message.senderId === currentUserId;
     const isPending = String(message.id).startsWith("temp-");
@@ -183,22 +165,10 @@ export default function MessageBubble({
 
         setIsSavingEdit(true);
         try {
-            let contentToSave = editContent.trim();
-            if (roomKey) {
-                try {
-                    await initSodium();
-                    contentToSave = encryptMsg(contentToSave, roomKey);
-                } catch {
-                    toast.error(
-                        "Could not encrypt the message. Nothing was saved.",
-                    );
-                    return;
-                }
-            }
             await dispatch(
                 updateMessage({
                     messageId: message.id,
-                    content: contentToSave,
+                    content: editContent.trim(),
                 }),
             ).unwrap();
             setIsEditing(false);

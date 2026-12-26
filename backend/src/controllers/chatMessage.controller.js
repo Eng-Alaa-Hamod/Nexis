@@ -4,6 +4,15 @@ import { FAIL, SUCCESS } from "../utils/HttpStatusText.js";
 import prisma from "../utils/prisma.js";
 import { messageSelect } from "../utils/chatSelect.js";
 import { ACCEPTED } from "../utils/chatStatus.js";
+import { encryptMessage, decryptMessage } from "../utils/messageCrypto.js";
+
+const decryptMessageFields = (message, roomId) => ({
+    ...message,
+    content: decryptMessage(message.content, roomId),
+    ...(message.replyTo
+        ? { replyTo: { ...message.replyTo, content: decryptMessage(message.replyTo.content, roomId) } }
+        : {}),
+});
 
 const uploadChatMedia = asyncWrapper(async (req, res) => {
     const files = req.files && !Array.isArray(req.files)
@@ -44,7 +53,7 @@ const getMessages = asyncWrapper(async (req, res, next) => {
     res.status(200).json({
         status: SUCCESS,
         message: "Chat messages fetched successfully",
-        data: messages.reverse(),
+        data: messages.reverse().map((message) => decryptMessageFields(message, roomId)),
     });
 });
 
@@ -109,7 +118,7 @@ const updateMessage = asyncWrapper(async (req, res, next) => {
     }
 
     const data = { isEdited: true };
-    if (content !== undefined) data.content = content.trim() || null;
+    if (content !== undefined) data.content = encryptMessage(content.trim() || null, req.chatMessage.chatRoomId);
     if (imageUrls !== undefined) data.imageUrls = imageUrls;
     if (videoUrls !== undefined) data.videoUrls = videoUrls;
 
@@ -137,12 +146,13 @@ const updateMessage = asyncWrapper(async (req, res, next) => {
         select: messageSelect,
     });
 
-    req.app.get("io")?.to(message.chatRoomId).emit("message_updated", message);
+    const decryptedMessage = decryptMessageFields(message, message.chatRoomId);
+    req.app.get("io")?.to(message.chatRoomId).emit("message_updated", decryptedMessage);
 
     res.status(200).json({
         status: SUCCESS,
         message: "Message updated successfully",
-        data: message,
+        data: decryptedMessage,
     });
 });
 
@@ -160,12 +170,13 @@ const deleteMessage = asyncWrapper(async (req, res, next) => {
         select: messageSelect,
     });
 
-    req.app.get("io")?.to(message.chatRoomId).emit("message_deleted", message);
+    const decryptedMessage = decryptMessageFields(message, message.chatRoomId);
+    req.app.get("io")?.to(message.chatRoomId).emit("message_deleted", decryptedMessage);
 
     res.status(200).json({
         status: SUCCESS,
         message: "Message deleted successfully",
-        data: message,
+        data: decryptedMessage,
     });
 });
 
