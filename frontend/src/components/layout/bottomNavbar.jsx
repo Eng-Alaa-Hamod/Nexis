@@ -78,7 +78,7 @@ export const BottomNavbar = () => {
                 <Icon className="size-5" aria-hidden="true" />
                 {to === "/chat" && unreadMessages > 0 && (
                   <span
-                    className="absolute -right-3 -top-2 inline-flex min-w-[18px] items-center justify-center rounded-full bg-red-500 px-1 py-0.5 text-[10px] font-semibold leading-none text-white ring-2 ring-white"
+                    className="absolute -right-3 -top-2 inline-flex min-w-4.5 items-center justify-center rounded-full bg-red-500 px-1 py-0.5 text-[10px] font-semibold leading-none text-white ring-2 ring-white"
                     aria-label={`${unreadMessages} unread messages`}
                   >
                     <span aria-hidden="true">
