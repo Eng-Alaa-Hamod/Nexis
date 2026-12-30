@@ -58,6 +58,8 @@ model User {
   typingStates              ChatTypingState[]
   viewedEphemeralMessages   Message[]         @relation("EphemeralMessageViewers")
   chatRoomMembers           ChatRoomMember[]
+  notificationsReceived     Notification[]    @relation("NotificationRecipient")
+  notificationsSent         Notification[]    @relation("NotificationActor")
 
   @@index([username])
   @@index([email])
@@ -327,4 +329,20 @@ model ChatRoomMember {
   @@id([userId, roomId])
   @@index([roomId, status])
   @@index([userId, status])
+}
+
+model Notification {
+  id          String   @id @default(uuid())
+  recipientId String
+  actorId     String
+  type        String
+  entityId    String
+  isRead      Boolean  @default(false)
+  createdAt   DateTime @default(now())
+  recipient   User     @relation("NotificationRecipient", fields: [recipientId], references: [id], onDelete: Cascade)
+  actor       User     @relation("NotificationActor", fields: [actorId], references: [id], onDelete: Cascade)
+
+  @@unique([recipientId, actorId, type, entityId])
+  @@index([recipientId, createdAt])
+  @@index([recipientId, isRead])
 }

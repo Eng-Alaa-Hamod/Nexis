@@ -5,6 +5,7 @@ import { FAIL, SUCCESS } from "../utils/HttpStatusText.js";
 import { isBlocked } from "../utils/isBlocked.js";
 import prisma from "../utils/prisma.js";
 import { deleteCloudinaryMedia } from "../utils/deleteMedia.js";
+import { createNotification } from "../utils/notifications.js";
 
 const selectAuthor = {
     id: true,
@@ -76,6 +77,14 @@ const addComment = asyncWrapper(async (req, res, next) => {
                 select: selectAuthor
             }
         }
+    });
+
+    await createNotification({
+        req,
+        recipientId: post.authorId,
+        actorId: userId,
+        type: "post_comment",
+        entityId: postId
     });
 
     res.status(201).json({ status: SUCCESS, data: { comment } });
@@ -216,6 +225,7 @@ const replyToComment = asyncWrapper(async (req, res, next) => {
         select: {
             postId: true,
             parentId: true,
+            authorId: true,
             post: {
                 select: {
                     authorId: true,
@@ -256,6 +266,15 @@ const replyToComment = asyncWrapper(async (req, res, next) => {
             }
         },
     })
+
+    await createNotification({
+        req,
+        recipientId: parentComment.authorId,
+        actorId: userId,
+        type: "post_reply",
+        entityId: parentComment.postId
+    });
+
     res.status(201).json({ status: SUCCESS, data: { reply } });
 })
 

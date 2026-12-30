@@ -18,6 +18,7 @@ import commentReducer from "./comment/commentSlice";
 import storyReducer from "./storys/storySlice";
 import chatReducer from "./chat/chatSlice";
 import callReducer from "./call/callSlice";
+import notificationReducer from "./notification/notificationSlice";
 
 const storage = {
   getItem: (key) => Promise.resolve(localStorage.getItem(key)),
@@ -34,6 +35,7 @@ const appReducer = combineReducers({
   story: storyReducer,
   chat: chatReducer,
   call: callReducer,
+  notification: notificationReducer,
 });
 
 const rootReducer = (state, action) => {

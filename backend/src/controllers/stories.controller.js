@@ -5,6 +5,7 @@ import { asyncWrapper } from "../middleware/asyncWrapper.js";
 import { AppError } from "../utils/AppError.js";
 import { FAIL, SUCCESS } from "../utils/HttpStatusText.js";
 import { deleteCloudinaryMedia } from "../utils/deleteMedia.js";
+import { createNotification } from "../utils/notifications.js";
 const selectAuthor = { id: true, username: true, firstName: true, secondName: true, avatarUrl: true };
 
 const parseOptionalInteger = (value, fieldName) => {
@@ -383,6 +384,13 @@ const toggleLikeStory = asyncWrapper(async (req, res, next) => {
                     update: {}
                 });
             }
+        });
+        await createNotification({
+            req,
+            recipientId: story.authorId,
+            actorId: userId,
+            type: "story_like",
+            entityId: storyId
         });
         message = "Story liked successfully";
     }

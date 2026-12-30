@@ -4,6 +4,7 @@ import { FAIL, SUCCESS } from "../utils/HttpStatusText.js"
 import { ACCEPTED, PENDING } from "../utils/followStatus.js"
 import { isBlocked } from "../utils/isBlocked.js"
 import prisma from "../utils/prisma.js"
+import { createNotification } from "../utils/notifications.js"
 
 const userSelect = {
     id: true,
@@ -61,6 +62,16 @@ const followUser = asyncWrapper(async (req, res, next) => {
     await prisma.follow.create({
         data: { followerId, followingId, status }
     })
+
+    if (status === PENDING) {
+        await createNotification({
+            req,
+            recipientId: followingId,
+            actorId: followerId,
+            type: "follow_request",
+            entityId: followerId
+        });
+    }
 
     res.status(status === ACCEPTED ? 200 : 201).json({
         status: SUCCESS,
@@ -146,6 +157,14 @@ const acceptFollowRequest = asyncWrapper(async (req, res, next) => {
             status: PENDING
         },
         data: { status: ACCEPTED }
+    });
+
+    await createNotification({
+        req,
+        recipientId: followerId,
+        actorId: followingId,
+        type: "follow_accept",
+        entityId: followingId
     });
 
     res.status(200).json({

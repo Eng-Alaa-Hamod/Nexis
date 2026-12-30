@@ -28,9 +28,12 @@ import {
   // SidebarTrigger,
 } from '../ui/sidebar.tsx'
 import { GradientText } from '../ui/gradient-text.js'
+import NotificationBell from './NotificationBell.jsx'
+import { selectTotalUnreadMessages } from '../../store/chat/chatSlice.jsx'
 
 function AppSidebar() {
   const user = useSelector((state) => state.user.user)
+  const unreadMessages = useSelector(selectTotalUnreadMessages)
   const dispatch = useDispatch()
   const navigate = useNavigate()
 
@@ -65,6 +68,7 @@ function AppSidebar() {
                 {user?.username ? `@${user.username}` : 'Your social space'}
               </p>
             </div>
+            <NotificationBell className="ml-auto shrink-0" />
           </div>
         </SidebarHeader>
 
@@ -88,7 +92,17 @@ function AppSidebar() {
                       }
                     >
                       <Icon className="size-4 shrink-0" aria-hidden="true" />
-                      <span className="truncate">{label}</span>
+                      <span className="min-w-0 flex-1 truncate">{label}</span>
+                      {href === '/chat' && unreadMessages > 0 && (
+                        <span
+                          className="ml-auto inline-flex min-w-5 shrink-0 items-center justify-center rounded-full bg-red-500 px-1.5 py-0.5 text-[10px] font-semibold leading-none text-white"
+                          aria-label={`${unreadMessages} unread messages`}
+                        >
+                          <span aria-hidden="true">
+                            {unreadMessages > 99 ? '99+' : unreadMessages}
+                          </span>
+                        </span>
+                      )}
                     </NavLink>
                   </SidebarMenuItem>
                 ))}

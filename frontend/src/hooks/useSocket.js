@@ -3,6 +3,7 @@ import { useSelector } from "react-redux";
 
 import { connectSocket, disconnectSocket } from "@/utils/socket";
 import { useChatSocket } from "@/hooks/useChatSocket";
+import { useNotificationSocket } from "@/hooks/useNotificationSocket";
 
 export const useSocket = () => {
   const token = useSelector((state) => state.user.token);
@@ -21,4 +22,5 @@ export const useSocket = () => {
   }, [token]);
 
   useChatSocket();
+  useNotificationSocket();
 };

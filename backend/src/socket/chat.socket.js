@@ -80,6 +80,7 @@ export const registerChatSocket = (io) => {
         const userId = socket.userId;
 
         socket.data.acceptedRooms = new Map();
+        socket.join(`user:${userId}`);
         onlineSockets.set(userId, (onlineSockets.get(userId) || 0) + 1);
         updatePresence(userId, true);
 

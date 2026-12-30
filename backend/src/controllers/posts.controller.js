@@ -5,6 +5,7 @@ import { ACCEPTED } from "../utils/followStatus.js";
 import { isBlocked } from "../utils/isBlocked.js";
 import prisma from "../utils/prisma.js";
 import { deleteCloudinaryMedia } from "../utils/deleteMedia.js";
+import { createNotification } from "../utils/notifications.js";
 
 const selectAuthor = { id: true, username: true, firstName: true, secondName: true, avatarUrl: true }
 
@@ -502,6 +503,13 @@ const toggleLikePost = asyncWrapper(async (req, res, next) => {
                 userId,
                 postId
             }
+        });
+        await createNotification({
+            req,
+            recipientId: post.authorId,
+            actorId: userId,
+            type: "post_like",
+            entityId: postId
         });
         message = "Post liked successfully";
     }

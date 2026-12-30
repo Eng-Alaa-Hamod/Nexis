@@ -19,10 +19,13 @@ import {
   DrawerTrigger,
 } from "../ui/drawer";
 import { GradientText } from "../ui/gradient-text";
+import NotificationBell from "./NotificationBell";
+import { selectTotalUnreadMessages } from "../../store/chat/chatSlice";
 
 export const BottomNavbar = () => {
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
   const user = useSelector((state) => state.user.user);
+  const unreadMessages = useSelector(selectTotalUnreadMessages);
 
   const items = [
     { icon: House, label: "Feed", to: "/feed", end: true },
@@ -51,6 +54,7 @@ export const BottomNavbar = () => {
       <main className="min-w-0 pb-20">
         <Outlet />
       </main>
+      <NotificationBell floating className="fixed bottom-20 right-4 z-20" />
       <nav
         aria-label="Main navigation"
         className="fixed inset-x-0 bottom-0 z-10 border-t border-indigo-100 bg-white/95 pb-[env(safe-area-inset-bottom)] shadow-lg backdrop-blur"
@@ -70,7 +74,19 @@ export const BottomNavbar = () => {
                 }`
               }
             >
-              <Icon className="size-5" aria-hidden="true" />
+              <span className="relative inline-flex">
+                <Icon className="size-5" aria-hidden="true" />
+                {to === "/chat" && unreadMessages > 0 && (
+                  <span
+                    className="absolute -right-3 -top-2 inline-flex min-w-[18px] items-center justify-center rounded-full bg-red-500 px-1 py-0.5 text-[10px] font-semibold leading-none text-white ring-2 ring-white"
+                    aria-label={`${unreadMessages} unread messages`}
+                  >
+                    <span aria-hidden="true">
+                      {unreadMessages > 99 ? "99+" : unreadMessages}
+                    </span>
+                  </span>
+                )}
+              </span>
               <span>{label}</span>
             </NavLink>
           ))}
@@ -111,7 +127,17 @@ export const BottomNavbar = () => {
                         }
                       >
                         <Icon className="size-4 shrink-0" aria-hidden="true" />
-                        <span>{label}</span>
+                        <span className="min-w-0 flex-1 truncate">{label}</span>
+                        {to === "/chat" && unreadMessages > 0 && (
+                          <span
+                            className="ml-auto inline-flex min-w-5 shrink-0 items-center justify-center rounded-full bg-red-500 px-1.5 py-0.5 text-[10px] font-semibold leading-none text-white"
+                            aria-label={`${unreadMessages} unread messages`}
+                          >
+                            <span aria-hidden="true">
+                              {unreadMessages > 99 ? "99+" : unreadMessages}
+                            </span>
+                          </span>
+                        )}
                       </NavLink>
                     </li>
                   ))}

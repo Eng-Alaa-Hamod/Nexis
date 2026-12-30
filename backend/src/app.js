@@ -10,6 +10,7 @@ import blockRouter from "./routes/block.route.js";
 import followRouter from "./routes/follow.route.js";
 import chatRouter from "./routes/chat.route.js";
 import callsRouter from "./routes/call.route.js";
+import notificationsRouter from "./routes/notifications.route.js";
 import { FAIL } from "./utils/HttpStatusText.js";
 import { globalErrorHandler } from "./middleware/globalErrorHandler.js";
 import allowedOrigins from "./utils/allowedOrigins.js";
@@ -38,6 +39,7 @@ app.use("/api/blocks", blockRouter);
 app.use("/api/users", followRouter);
 app.use("/api/chat", chatRouter);
 app.use("/api/calls", callsRouter);
+app.use("/api/notifications", notificationsRouter);
 
 app.use((req, res) => {
     res.status(404).json({ status: FAIL, message: "This resource is not available" });

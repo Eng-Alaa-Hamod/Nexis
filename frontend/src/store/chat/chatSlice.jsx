@@ -815,6 +815,12 @@ const chatSlice = createSlice({
     },
 });
 
+export const selectTotalUnreadMessages = (state) =>
+    Object.values(state.chat.unreadByRoom || {}).reduce(
+        (total, count) => total + (Number(count) || 0),
+        0
+    );
+
 export const {
     setActiveRoom,
     clearChatError,
